@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 앱 모음 · FlowDX Apps</title>
+<meta name="description" content="수업과 행사에서 쓰는 참여형 웹앱 모음">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+<script src="qrcode.js"></script>
+<script>
+/* =====================================================================
+   ✏️ 앱 목록 — 여기만 고치면 돼요!
+   새 앱을 추가하려면 { ... }, 한 덩어리를 복사해서 아래에 붙이고 내용만 바꾸세요.
+
+   name   : 앱 이름
+   en     : 영어 이름 (작게 표시, 없으면 "")
+   emoji  : 대표 이모지 (사진이 없을 때 크게 보여요)
+   color  : 대표 색 (사진이 없을 때 배경색)
+   img    : img 폴더 안의 사진 파일 이름 (없으면 "")
+   desc   : 한두 줄 설명
+   tags   : 분류. "big"(큰 화면+폰 참여) "solo"(혼자·카메라) "xmas"(크리스마스) "game"(게임)
+   url    : 앱 주소 (열기 버튼)
+   more   : 추가 버튼들 [ ["버튼 글자", "주소"], ... ] (없으면 [])
+   host   : 진행자(선생님) 화면이 있으면 true
+   ready  : 아직 준비 중이면 false (버튼이 잠겨요)
+   ===================================================================== */
+const BASE = "https://doramge1984.github.io/";
+
+const APPS = [
+  {
+    name: "30초 배틀", en: "30″ BATTLE", emoji: "⚡", color: "#2b2d6e", img: "mini-games.jpg",
+    desc: "QR로 폰을 연결하고 다 같이 30초 미니게임! 연타, 가위바위보, 순서 기억 등 6가지 게임과 실시간 순위.",
+    tags: ["big", "game"], url: BASE + "mini-games/", more: [["폰 참여", BASE + "mini-games/play.html"]], host: true, ready: true
+  },
+  {
+    name: "럭키 그랩", en: "LUCKY GRAB", emoji: "🧸", color: "#f4a640", img: "lucky-grab.jpg",
+    desc: "큰 화면의 인형뽑기 기계를 내 폰으로 조종해요. 1인·2인 대결, 선물 등급과 당첨자 관리까지.",
+    tags: ["big", "game"], url: BASE + "lucky-grab/", more: [["폰 조종기", BASE + "lucky-grab/play.html"], ["진행자", BASE + "lucky-grab/admin.html"]], host: true, ready: true
+  },
+  {
+    name: "우리 얼굴 트리", en: "FACE WALL", emoji: "🎄", color: "#2f7a4d", img: "face-wall.jpg",
+    desc: "폰으로 얼굴을 그리면 큰 화면 트리에 오너먼트로 달려요. 눈꽃·일반 벽 모드와 추첨 기능도 있어요.",
+    tags: ["big", "xmas"], url: BASE + "face-wall/", more: [["폰 그림판", BASE + "face-wall/draw.html"], ["관리", BASE + "face-wall/admin.html"]], host: true, ready: true
+  },
+  {
+    name: "메리 스마일", en: "Merry Smile", emoji: "😊", color: "#1e2a4a", img: "merry-smile.jpg",
+    desc: "쿠키, 양말, 눈사람 같은 겨울 모양 위에 얼굴을 그려 큰 화면 밤하늘로 보내는 크리스마스 방명록.",
+    tags: ["big", "xmas"], url: BASE + "merry-smile/screen.html", more: [["폰 참여", BASE + "merry-smile/"]], host: false, ready: true
+  },
+  {
+    name: "반응ON", en: "Live Reaction", emoji: "👏", color: "#3b3f8f", img: "live-reaction.jpg",
+    desc: "강의 슬라이드 위로 청중의 이모지 반응과 댓글이 실시간으로! O/X·객관식 투표도 바로 할 수 있어요.",
+    tags: ["big"], url: BASE + "live-reaction/", more: [["폰 참여", BASE + "live-reaction/join.html"]], host: true, ready: true
+  },
+  {
+    name: "나만의 귀여운 바다", en: "Sea Drawing", emoji: "🐠", color: "#1d7fb8", img: "sea-drawing.jpg",
+    desc: "직접 그린 물고기가 큰 화면 바닷속에서 헤엄쳐요. 사진을 올리거나 폰에서 바로 그릴 수 있어요.",
+    tags: ["big"], url: BASE + "sea-drawing/", more: [], host: false, ready: true
+  },
+  {
+    name: "예수님께 편지 보내기", en: "Letter to Jesus", emoji: "💌", color: "#e88aa6", img: "church-letter.jpg",
+    desc: "폰으로 쓴 편지가 큰 화면으로 날아와요. 교회마다 방을 따로 만들고 로고와 색을 바꿀 수 있어요.",
+    tags: ["big", "xmas"], url: BASE + "church-letter/screen.html", more: [["폰 편지쓰기", BASE + "church-letter/"], ["관리", BASE + "church-letter/admin.html"]], host: true, ready: true
+  },
+  {
+    name: "찰칵 네컷", en: "Snap 4-Cut", emoji: "📸", color: "#ff7a90", img: "photo4cut.jpg",
+    desc: "웹캠으로 찍는 네컷 사진관. 프레임, 필터, 스티커, 산타 얼굴 효과까지. 사진은 내 기기에만 남아요.",
+    tags: ["solo", "xmas"], url: BASE + "photo4cut/", more: [], host: false, ready: true
+  },
+  {
+    name: "우리반 네컷사진관", en: "Class Booth", emoji: "🎞️", color: "#6b2d3a", img: "classbooth.jpg",
+    desc: "학급용 네컷 사진관. 반 이름과 날짜를 넣어 찍고 A4로 모아 인쇄할 수 있어요.",
+    tags: ["solo"], url: BASE + "classbooth/", more: [], host: false, ready: false
+  },
+  {
+    name: "졸음방지 스터디캠", en: "FocusGuard AI", emoji: "👀", color: "#4b5bd6", img: "",
+    desc: "카메라가 눈 감김을 살펴 졸면 소리와 화면으로 깨워 줘요. 모든 처리가 내 컴퓨터 안에서만 일어나요.",
+    tags: ["solo"], url: BASE + "study-cam/", more: [], host: false, ready: true
+  },
+];
+
+const FILTERS = [
+  ["all", "전체"],
+  ["big", "📺 큰 화면 + 폰 참여"],
+  ["solo", "📷 혼자 쓰는 카메라 앱"],
+  ["game", "🎮 게임"],
+  ["xmas", "🎅 크리스마스"],
+];
+</script>
+<style>
+  :root {
+    --bg: #faf7f2; --ink: #22201c; --sub: #6f6a62; --line: #e9e3d9;
+    --card: #fff; --accent: #ff6b4a; --chip: #f1ece4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 48px 28px 40px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--accent); text-transform: uppercase; }
+  h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.15; margin: 8px 0 10px; letter-spacing: -.02em; }
+  .lead { margin: 0; color: var(--sub); font-size: 16px; }
+  .count { color: var(--sub); font-size: 14px; white-space: nowrap; }
+  .count b { color: var(--ink); font-size: 22px; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 28px 0 24px; }
+  .filters button {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: .15s;
+  }
+  .filters button:hover { border-color: #cfc6b8; }
+  .filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column; transition: transform .18s, box-shadow .18s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(60, 45, 20, .10); }
+  .thumb { position: relative; aspect-ratio: 16 / 10; background: #eee; overflow: hidden; display: block; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+  .card:hover .thumb img { transform: scale(1.03); }
+  .thumb .big-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: 88px; }
+  .thumb .badge {
+    position: absolute; left: 12px; top: 12px; background: rgba(255,255,255,.92); color: var(--ink);
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+  }
+  .card.soon .thumb img, .card.soon .thumb .big-emoji { filter: grayscale(.7) opacity(.6); }
+  .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .title { display: flex; align-items: center; gap: 10px; }
+  .title .em { font-size: 24px; }
+  .title h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  .title small { color: var(--sub); font-size: 12px; font-weight: 600; letter-spacing: .04em; margin-left: auto; text-align: right; }
+  .desc { margin: 0; color: #4a463f; font-size: 14.5px; line-height: 1.6; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: var(--chip); color: #5d574d; font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 700; padding: 10px 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); transition: .15s;
+  }
+  .btn:hover { background: #f6f2ec; }
+  .btn.main { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.main:hover { background: #000; }
+  .btn.icon { padding: 10px 12px; }
+  .btn[aria-disabled="true"] { pointer-events: none; opacity: .45; }
+
+  footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  footer a { color: inherit; }
+
+  /* QR 크게 보기 */
+  .modal { position: fixed; inset: 0; background: rgba(20, 18, 14, .72); display: none; place-items: center; z-index: 10; padding: 20px; }
+  .modal.on { display: grid; }
+  .sheet { background: #fff; border-radius: 26px; padding: 30px 34px; text-align: center; max-width: 92vw; }
+  .sheet h3 { margin: 0 0 4px; font-size: 26px; }
+  .sheet p { margin: 0 0 18px; color: var(--sub); font-size: 14px; word-break: break-all; }
+  .sheet .qr { width: min(70vh, 78vw, 460px); aspect-ratio: 1; margin: 0 auto; }
+  .sheet .qr svg, .sheet .qr img { width: 100%; height: 100%; display: block; }
+  .sheet .close { margin-top: 18px; }
+  .toast { z-index: 11; position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+
+  @media (max-width: 520px) {
+    .wrap { padding: 32px 16px 28px; }
+    .grid { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">FlowDX Apps</div>
+      <h1>수업 앱 모음 🧺</h1>
+      <p class="lead">수업과 행사에서 바로 꺼내 쓰는 참여형 웹앱들이에요.</p>
+    </div>
+    <div class="count"><b id="n">0</b>개의 앱</div>
+  </header>
+
+  <nav class="filters" id="filters"></nav>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>© FlowDX · <a href="mailto:ai@flowdx.kr">ai@flowdx.kr</a></span>
+    <span>📺 큰 화면 앱은 TV·전자칠판에 열고, 학생들은 화면의 QR로 들어와요.</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h3 id="qrTitle"></h3>
+    <p id="qrUrl"></p>
+    <div class="qr" id="qrBox"></div>
+    <button class="btn close" id="qrCopy">🔗 주소 복사</button>
+    <button class="btn close" id="qrClose">닫기</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TAG_NAMES = { big: "📺 큰 화면 + 폰", solo: "📷 카메라", xmas: "🎅 크리스마스", game: "🎮 게임" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let current = "all";
+
+function render() {
+  const list = APPS.filter((a) => current === "all" || a.tags.includes(current));
+  $("n").textContent = APPS.filter((a) => a.ready !== false).length;
+  $("grid").innerHTML = list.map((a, i) => {
+    const idx = APPS.indexOf(a);
+    const soon = a.ready === false;
+    const thumb = a.img
+      ? `<img src="img/${esc(a.img)}" alt="${esc(a.name)} 화면" loading="lazy">`
+      : `<div class="big-emoji" style="background:linear-gradient(135deg, ${esc(a.color)}, ${esc(a.color)}cc)">${esc(a.emoji)}</div>`;
+    const badge = soon ? `<span class="badge">🛠 준비 중</span>` : (a.host ? `<span class="badge">🔒 진행자 화면 있음</span>` : "");
+    const dis = soon ? ` aria-disabled="true" tabindex="-1"` : "";
+    const more = (a.more || []).map(([label, url]) =>
+      `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener"${dis}>${esc(label)}</a>`).join("");
+    return `
+      <article class="card${soon ? " soon" : ""}">
+        <a class="thumb" href="${esc(a.url)}" target="_blank" rel="noopener"${dis}>${thumb}${badge}</a>
+        <div class="body">
+          <div class="title"><span class="em">${esc(a.emoji)}</span><h2>${esc(a.name)}</h2><small>${esc(a.en || "")}</small></div>
+          <p class="desc">${esc(a.desc)}</p>
+          <div class="tags">${a.tags.map((t) => `<span class="tag">${TAG_NAMES[t] || esc(t)}</span>`).join("")}</div>
+          <div class="actions">
+            <a class="btn main" href="${esc(a.url)}" target="_blank" rel="noopener"${dis}>열기 ↗</a>
+            ${more}
+            <button class="btn icon" data-qr="${idx}" title="QR 크게 보기 · 주소 복사"${soon ? " disabled" : ""}>QR</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+$("filters").innerHTML = FILTERS.map(([k, label]) => `<button data-f="${k}" class="${k === current ? "on" : ""}">${label}</button>`).join("");
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  current = b.dataset.f;
+  document.querySelectorAll("#filters button").forEach((x) => x.classList.toggle("on", x === b));
+  render();
+});
+
+$("grid").addEventListener("click", (e) => {
+  const q = e.target.closest("[data-qr]");
+  if (q) {
+    const a = APPS[+q.dataset.qr];
+    const qr = qrcode(0, "M"); qr.addData(a.url); qr.make();
+    $("qrBox").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    $("qrTitle").textContent = a.emoji + " " + a.name;
+    $("qrUrl").textContent = a.url;
+    $("modal").classList.add("on");
+  }
+});
+$("qrCopy").onclick = () => {
+  const url = $("qrUrl").textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+    () => toast("주소를 복사했어요"), () => prompt("주소를 복사하세요", url));
+};
+const closeModal = () => $("modal").classList.remove("on");
+$("qrClose").onclick = closeModal;
+$("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600);
+}
+
+render();
+</script>
+</body>
+</html>
