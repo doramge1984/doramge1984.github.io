@@ -28,6 +28,16 @@ const BASE = "https://doramge1984.github.io/";
 
 const APPS = [
   {
+    name: "졸음방지 스터디캠", en: "FocusGuard AI", emoji: "👀", color: "#4b5bd6", img: "",
+    desc: "카메라가 눈 감김을 살펴 졸면 소리와 화면으로 깨워 줘요. 모든 처리가 내 컴퓨터 안에서만 일어나요.",
+    tags: ["solo"], url: BASE + "study-cam/", more: [], host: false, ready: true
+  },
+  {
+    name: "나만의 귀여운 바다", en: "Sea Drawing", emoji: "🐠", color: "#1d7fb8", img: "sea-drawing.jpg",
+    desc: "직접 그린 물고기가 큰 화면 바닷속에서 헤엄쳐요. 사진을 올리거나 폰에서 바로 그릴 수 있어요.",
+    tags: ["big"], url: BASE + "sea-drawing/", more: [], host: false, ready: true
+  },
+  {
     name: "30초 배틀", en: "30″ BATTLE", emoji: "⚡", color: "#2b2d6e", img: "mini-games.jpg",
     desc: "QR로 폰을 연결하고 다 같이 30초 미니게임! 연타, 가위바위보, 순서 기억 등 6가지 게임과 실시간 순위.",
     tags: ["big", "game"], url: BASE + "mini-games/", more: [["폰 참여", BASE + "mini-games/play.html"]], host: true, ready: true
@@ -38,29 +48,19 @@ const APPS = [
     tags: ["big", "game"], url: BASE + "lucky-grab/", more: [["폰 조종기", BASE + "lucky-grab/play.html"], ["진행자", BASE + "lucky-grab/admin.html"]], host: true, ready: true
   },
   {
-    name: "우리 얼굴 트리", en: "FACE WALL", emoji: "🎄", color: "#2f7a4d", img: "face-wall.jpg",
-    desc: "폰으로 얼굴을 그리면 큰 화면 트리에 오너먼트로 달려요. 눈꽃·일반 벽 모드와 추첨 기능도 있어요.",
-    tags: ["big", "xmas"], url: BASE + "face-wall/", more: [["폰 그림판", BASE + "face-wall/draw.html"], ["관리", BASE + "face-wall/admin.html"]], host: true, ready: true
-  },
-  {
     name: "메리 스마일", en: "Merry Smile", emoji: "😊", color: "#1e2a4a", img: "merry-smile.jpg",
     desc: "쿠키, 양말, 눈사람 같은 겨울 모양 위에 얼굴을 그려 큰 화면 밤하늘로 보내는 크리스마스 방명록.",
     tags: ["big", "xmas"], url: BASE + "merry-smile/screen.html", more: [["폰 참여", BASE + "merry-smile/"]], host: false, ready: true
   },
   {
+    name: "우리 얼굴 트리", en: "FACE WALL", emoji: "🎄", color: "#2f7a4d", img: "face-wall.jpg",
+    desc: "폰으로 얼굴을 그리면 큰 화면 트리에 오너먼트로 달려요. 눈꽃·일반 벽 모드와 추첨 기능도 있어요.",
+    tags: ["big", "xmas"], url: BASE + "face-wall/", more: [["폰 그림판", BASE + "face-wall/draw.html"], ["관리", BASE + "face-wall/admin.html"]], host: true, ready: true
+  },
+  {
     name: "반응ON", en: "Live Reaction", emoji: "👏", color: "#3b3f8f", img: "live-reaction.jpg",
     desc: "강의 슬라이드 위로 청중의 이모지 반응과 댓글이 실시간으로! O/X·객관식 투표도 바로 할 수 있어요.",
     tags: ["big"], url: BASE + "live-reaction/", more: [["폰 참여", BASE + "live-reaction/join.html"]], host: true, ready: true
-  },
-  {
-    name: "나만의 귀여운 바다", en: "Sea Drawing", emoji: "🐠", color: "#1d7fb8", img: "sea-drawing.jpg",
-    desc: "직접 그린 물고기가 큰 화면 바닷속에서 헤엄쳐요. 사진을 올리거나 폰에서 바로 그릴 수 있어요.",
-    tags: ["big"], url: BASE + "sea-drawing/", more: [], host: false, ready: true
-  },
-  {
-    name: "예수님께 편지 보내기", en: "Letter to Jesus", emoji: "💌", color: "#e88aa6", img: "church-letter.jpg",
-    desc: "폰으로 쓴 편지가 큰 화면으로 날아와요. 교회마다 방을 따로 만들고 로고와 색을 바꿀 수 있어요.",
-    tags: ["big", "xmas"], url: BASE + "church-letter/screen.html", more: [["폰 편지쓰기", BASE + "church-letter/"], ["관리", BASE + "church-letter/admin.html"]], host: true, ready: true
   },
   {
     name: "찰칵 네컷", en: "Snap 4-Cut", emoji: "📸", color: "#ff7a90", img: "photo4cut.jpg",
@@ -71,11 +71,6 @@ const APPS = [
     name: "우리반 네컷사진관", en: "Class Booth", emoji: "🎞️", color: "#6b2d3a", img: "classbooth.jpg",
     desc: "학급용 네컷 사진관. 반 이름과 날짜를 넣어 찍고 A4로 모아 인쇄할 수 있어요.",
     tags: ["solo"], url: BASE + "classbooth/", more: [], host: false, ready: true
-  },
-  {
-    name: "졸음방지 스터디캠", en: "FocusGuard AI", emoji: "👀", color: "#4b5bd6", img: "",
-    desc: "카메라가 눈 감김을 살펴 졸면 소리와 화면으로 깨워 줘요. 모든 처리가 내 컴퓨터 안에서만 일어나요.",
-    tags: ["solo"], url: BASE + "study-cam/", more: [], host: false, ready: true
   },
 ];
 
