@@ -1,0 +1,105 @@
+/* 학생 휴대폰 화면 */
+function mountStudent(root, bus, base = '') {
+  const L = SG.letters;
+  let round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
+  let dev = SG.get('dev', null); if (!dev) { dev = Math.random().toString(36).slice(2, 10); SG.set('dev', dev); }
+  if (bus.demo) dev = 'me';
+  let nick = bus.demo ? '' : SG.get('nick', '');
+  const mine = bus.demo ? {} : SG.get('mine', {});
+  const key = () => round + '_' + cur;
+  root.classList.add('stu');
+  root.innerHTML = `<header><p>세경고 3D건축인테리어과 특강</p><h1>AI가 도면을 그리는데,<br>나는 왜 건축을 배우지?</h1></header><main></main><footer>12월 30일(수) 11:00 · FlowDX 이애진</footer>`;
+  const m = root.querySelector('main');
+
+  function draw(force) {
+    const k = [nick, round, cur, state, JSON.stringify(result), JSON.stringify(mine[key()]), err > 2].join('|');
+    if (k === shown && !force) return;
+    // 글을 쓰는 중이면 화면을 바꾸지 않습니다.
+    if (!force && k !== shown && m.querySelector('input:focus') && state === 'open' && shown.split('|').slice(1, 4).join() === k.split('|').slice(1, 4).join()) return;
+    shown = k;
+    root.classList.toggle('play', !!(nick && SG.q[cur] && state !== 'wait'));
+    if (!nick) return join();
+    const Q = SG.q[cur];
+    if (!Q || state === 'wait') return void (m.innerHTML = `<section class="wait"><div class="plan"><i></i><i></i><i></i></div><h2>${SG.esc(nick)}님, 반가워요</h2><p>${err > 2 ? '연결이 잠깐 끊겼어요. 다시 찾고 있어요.' : '앞 화면에서 문제가 나오면 여기에도 바로 열려요.'}</p></section>`);
+    const a = mine[key()], open = state === 'open';
+    if (Q.type === 'make') return make(Q, a);
+    if (Q.type === 'plan') return planS(Q);
+    let h = `<section class="q ${open ? 'open' : 'closed'}"><p class="st">${open ? (a != null ? '보냈어요. 마감 전까지 바꿀 수 있어요' : '지금 골라 주세요') : '마감했어요'}</p><h2>${Q.title}</h2>`;
+    if (!open && result && result.a != null) h += `<p class="res ${a === result.a ? 'ok' : 'no'}">${a == null ? '이번 문제는 못 골랐네요' : a === result.a ? '맞혔어요!' : '속았어요!'}${result.t ? `<small>${SG.esc(result.t)}</small>` : ''}</p>`;
+    if (Q.type === 'photo') h += `<div class="ph">` + Q.img.map((n, i) => `<button data-i="${i}" ${open ? '' : 'disabled'} class="${a === i ? 'on' : ''} ${mark(i)}" aria-pressed="${a === i}"><img src="${base}img/s/${n}.jpg" alt="보기 ${L[i]}"><b>${L[i]}</b>${result && result.a != null ? `<span>${i === result.a ? '진짜' : 'AI'}</span>` : ''}</button>`).join('') + `</div>`;
+    else {
+      if (Q.img) h += `<img class="big" src="${base}img/s/${Q.img[0]}.jpg" alt="${Q.alt || '바닷가 언덕 위 도서관'}">`;
+      if (Q.o) h += `<div class="op">` + Q.o.map((t, i) => `<button data-i="${i}" ${open ? '' : 'disabled'} class="${a === i ? 'on' : ''} ${mark(i)}" aria-pressed="${a === i}">${t}</button>`).join('') + `</div>`;
+      if (Q.type === 'text') h += open ? `<form><input id="sgText" maxlength="${Q.max}" placeholder="${Q.hint}" value="${a ? SG.esc(a) : ''}" autocomplete="off" aria-label="장소"><button>${a ? '바꿔 보내기' : '보내기'}</button></form><p class="sm">${Q.note}</p>` : `<p class="big-a">${a ? SG.esc(a) : '다음 문제를 기다려 주세요'}</p>`;
+    }
+    h += `<p class="e" role="status"></p></section>`;
+    m.innerHTML = h;
+    if (!open && root.parentElement) (bus.demo ? root.parentElement : window).scrollTo(0, 0);
+    if (open) {
+      m.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => send(+b.dataset.i, b));
+      const f = m.querySelector('form'); if (f) f.onsubmit = e => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (v) { f.querySelector('input').blur(); send(v.slice(0, Q.max), f.querySelector('button')); } };
+    }
+  }
+  const mark = i => result && result.a != null ? (i === result.a ? 'right' : 'wrong') : '';
+  function join() {
+    m.innerHTML = `<section class="join"><h2>닉네임을 적고 들어오세요</h2><p>정답자 추첨에 쓰여요. 이름 대신 별명도 좋아요.</p><form><input id="sgNick" maxlength="10" placeholder="예: 바닥난방" autocomplete="off" aria-label="닉네임"><button>입장하기</button></form></section>`;
+    m.querySelector('form').onsubmit = e => { e.preventDefault(); const v = m.querySelector('input').value.trim(); if (!v) return m.querySelector('input').focus(); nick = v; if (!bus.demo) SG.set('nick', nick); draw(true); };
+  }
+  // 도면 실습: 도면 저장 → 문장 복사 → 제미나이
+  function planS(Q) {
+    m.innerHTML = `<section class="mk pl"><h2>${Q.title}</h2><p>2~3명이 휴대폰 한 대로 같이 해요.</p>
+      <img src="${base}img/plan_full.png" alt="방 세 개짜리 아파트 평면도"><button class="sv">1. 도면 저장하기</button><p class="sm">안 되면 도면을 길게 눌러 저장하거나 화면을 캡처하세요.</p>
+      <pre>${Q.ask}</pre><button class="cp">2. 문장 복사하기</button><a class="go" href="https://gemini.google.com/app" target="_blank" rel="noopener">3. 제미나이 열기</a>
+      <ol><li>입력창의 ＋를 누르고 <b>도면 사진</b> 올리기</li><li>복사한 문장 붙여 넣고 보내기</li><li>기다리는 동안 도면을 잘 봐 두세요</li></ol><p class="e" role="status"></p></section>`;
+    const e = m.querySelector('.e');
+    m.querySelector('.sv').onclick = async () => {
+      const src = base + 'img/plan_full.png';
+      try {
+        const f = new File([await (await fetch(src)).blob()], '평면도.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) return void await navigator.share({ files: [f] });
+      } catch (x) { if (x && x.name === 'AbortError') return; }
+      const l = document.createElement('a'); l.href = src; l.download = '평면도.png'; document.body.append(l); l.click(); l.remove(); e.textContent = '저장했어요. 안 보이면 도면을 길게 눌러 저장하세요.';
+    };
+    m.querySelector('.cp').onclick = async () => {
+      try { await navigator.clipboard.writeText(Q.ask); e.textContent = '복사했어요. 제미나이에 붙여 넣으세요.'; }
+      catch (x) { const r = document.createRange(); r.selectNodeContents(m.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.textContent = '문장을 길게 눌러 복사해 주세요.'; }
+    };
+  }
+  // 캔버스 실습: 빈칸 채우기 → 복사 → 제미나이 → 링크 올리기
+  let v = bus.demo ? {} : SG.get('make', {});
+  function make(Q, a) {
+    if (!v.p && mine[round + '_5']) v.p = mine[round + '_5'];
+    m.innerHTML = `<section class="mk"><h2>${Q.title}</h2><p>2~3명이 휴대폰 한 대로 같이 해요.</p>
+      <label>아무도 안 가는 곳<input id="mkP" maxlength="20" placeholder="체육관 뒤 구석"></label>
+      <label>이렇게 바꿀래요<input id="mkW" maxlength="24" placeholder="햇볕 드는 낮잠 자리"></label>
+      <label>누가, 언제 써요?<input id="mkU" maxlength="24" placeholder="점심시간에 5명이"></label>
+      <pre></pre><button class="cp">1. 복사하기</button><a class="go" href="https://gemini.google.com/app" target="_blank" rel="noopener">2. 제미나이 열기</a>
+      <ol><li>입력창의 ＋를 누르고 <b>Canvas</b> 고르기</li><li>붙여 넣고 보내기</li><li>마음에 안 드는 곳 <b>하나만</b> 골라 고쳐 달라고 하기</li><li>공유를 눌러 링크 복사하기</li></ol>
+      <label>3. 우리 작품 올리기<input id="mkL" inputmode="url" placeholder="복사한 링크를 붙여 넣기"></label><button class="up">${a ? '다시 올리기' : '올리기'}</button><p class="e" role="status">${a ? '올렸어요! 앞 화면을 보세요.' : ''}</p><p class="sm">이름이나 연락처는 넣지 마세요. 링크를 아는 사람은 누구나 볼 수 있어요.</p></section>`;
+    const f = { p: m.querySelector('#mkP'), w: m.querySelector('#mkW'), u: m.querySelector('#mkU') }, pre = m.querySelector('pre'), e = m.querySelector('.e');
+    const up = () => { for (const k in f) v[k] = f[k].value.trim(); pre.textContent = SG.prompt(v); if (!bus.demo) SG.set('make', v); };
+    for (const k in f) { f[k].value = v[k] || ''; f[k].oninput = up; } up();
+    m.querySelector('.cp').onclick = async ev => {
+      const b = ev.currentTarget; let ok = false;
+      try { await navigator.clipboard.writeText(pre.textContent); ok = true; } catch (x) { const t = document.createElement('textarea'); t.value = pre.textContent; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (y) {} t.remove(); }
+      b.textContent = ok ? '복사했어요' : '글을 길게 눌러 복사해 주세요'; setTimeout(() => { b.textContent = '1. 복사하기'; }, 2500);
+    };
+    m.querySelector('.up').onclick = ev => { const u = SG.link(m.querySelector('#mkL').value); if (!u) { e.textContent = '제미나이에서 공유로 복사한 링크를 붙여 넣어 주세요.'; return; } send(u, ev.currentTarget); };
+  }
+  async function send(a, btn) {
+    const k = key(), q = cur; btn.classList.add('ing');
+    try { await bus.send('sg_ans', { r: round, q, d: dev, n: nick, a }); mine[k] = a; if (!bus.demo) SG.set('mine', mine); draw(true); }
+    catch (e) { btn.classList.remove('ing'); const p = m.querySelector('.e'); if (p) p.textContent = '전송이 안 됐어요. 한 번 더 눌러 주세요.'; }
+  }
+  async function poll() {
+    try {
+      const c = (await bus.ctl())[0]; err = 0;
+      const fresh = c && Date.now() - new Date(c.at) < 3 * 3600e3;
+      round = fresh ? c.r : null; cur = fresh ? c.q : null; state = fresh && c.q ? c.s : 'wait';
+      result = state === 'closed' ? { a: c.a, t: c.t } : null;
+    } catch (e) { err++; }
+    draw();
+  }
+  draw(true); poll();
+  (function loop() { setTimeout(async () => { if (!document.hidden) await poll(); loop(); }, bus.every + (bus.demo ? 0 : Math.random() * 600)); })();
+}
