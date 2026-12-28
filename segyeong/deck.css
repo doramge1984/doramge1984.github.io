@@ -141,3 +141,5 @@
 .deck .kid0 li.off{visibility:hidden}.deck .kid0 li.pop{animation:kidpop .5s ease-out both}@keyframes kidpop{from{opacity:0;transform:translateX(calc(-60*var(--u)))}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.deck .kid0 li.pop{animation:none}}
 .deck .kid3 li:first-child p{font-size:calc(54*var(--u))}
 .deck .kid0 li{font-size:calc(38*var(--u))}
+.deck .kid3 ul{margin-top:calc(28*var(--u))}.deck .kid3 li.ch{position:relative;margin-top:calc(52*var(--u))}.deck .kid3 .vs{position:absolute;left:calc(250*var(--u) + (100% - 250*var(--u))/2);top:calc(-40*var(--u));transform:translate(-50%,-50%);background:#e2412e;color:#fff;font-size:calc(46*var(--u));font-weight:800;line-height:1;padding:calc(17*var(--u)) calc(30*var(--u));border:calc(6*var(--u)) solid #fff}
+.deck .kid3 .vs{border:0}
