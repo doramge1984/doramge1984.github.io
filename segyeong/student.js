@@ -35,9 +35,9 @@ function mountStudent(root, bus, base = '') {
     else {
       if (Q.img) h += `<img class="big" src="${base}img/s/${Q.img[0]}.jpg" alt="${Q.alt || '바닷가 언덕 위 도서관'}">`;
       if (Q.o) h += `<div class="op">` + Q.o.map((t, i) => `<button data-i="${i}" ${open ? '' : 'disabled'} class="${a === i ? 'on' : ''} ${mark(i)}" aria-pressed="${a === i}">${t}</button>`).join('') + `</div>`;
-      if (Q.type === 'text') h += open ? `<form><input id="sgText" maxlength="${Q.max}" placeholder="${Q.hint}" value="${a ? SG.esc(a) : ''}" autocomplete="off" aria-label="장소"><button>${a ? '바꿔 보내기' : '보내기'}</button></form><p class="sm">${Q.note}</p>` : `<p class="big-a">${a ? SG.esc(a) : '다음 문제를 기다려 주세요'}</p>`;
+      if (Q.type === 'text') h += open ? `<form><input id="sgText" maxlength="${Q.max}" placeholder="${Q.hint}" value="${a ? SG.esc(a) : ''}" autocomplete="off" aria-label="답"><button>${a ? '바꿔 보내기' : '보내기'}</button></form><p class="sm">${Q.note}</p>` : `<p class="big-a">${a ? SG.esc(a) : '다음 문제를 기다려 주세요'}</p>`;
     }
-    if (Q.anon) h += '<p class="sm">이 답은 이름 없이 숫자만 보여요.</p>';
+    if (Q.anon) h += '<p class="sm">' + (Q.type === 'text' ? '앞 화면에 이름 없이 글만 보여요.' : '이 답은 이름 없이 숫자만 보여요.') + '</p>';
     h += `<p class="e" role="status"></p></section>`;
     m.innerHTML = h;
     if (!open && root.parentElement) (bus.demo ? root.parentElement : window).scrollTo(0, 0);
