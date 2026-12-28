@@ -18,6 +18,9 @@ function mountStudent(root, bus, base = '') {
     if (!force && k !== shown && m.querySelector('input:focus') && state === 'open' && shown.split('|').slice(1, 4).join() === k.split('|').slice(1, 4).join()) return;
     shown = k;
     root.classList.toggle('play', !!(nick && SG.q[cur] && state !== 'wait'));
+    // 선물 페이지는 한 번 받으면 강의가 끝난 뒤에도 같은 주소에서 다시 볼 수 있습니다.
+    if (cur === 17 && state !== 'wait') { if (!bus.demo) SG.set('gift', 1); return giftS(); }
+    if (!round && !bus.demo && SG.get('gift', 0)) return giftS();
     if (!nick) return join();
     const Q = SG.q[cur];
     if (!Q || state === 'wait') return void (m.innerHTML = `<section class="wait"><div class="plan"><i></i><i></i><i></i></div><h2>${SG.esc(nick)}님, 반가워요</h2><p>${err > 2 ? '연결이 잠깐 끊겼어요. 다시 찾고 있어요.' : '앞 화면에서 문제가 나오면 여기에도 바로 열려요.'}</p></section>`);
@@ -46,6 +49,20 @@ function mountStudent(root, bus, base = '') {
   function join() {
     m.innerHTML = `<section class="join"><h2>닉네임을 적고 들어오세요</h2><p>앞 화면에 내 답과 함께 보여요. 이름 대신 별명도 좋아요.</p><form><input id="sgNick" maxlength="10" placeholder="예: 바닥난방" autocomplete="off" aria-label="닉네임"><button>입장하기</button></form></section>`;
     m.querySelector('form').onsubmit = e => { e.preventDefault(); const v = m.querySelector('input').value.trim(); if (!v) return m.querySelector('input').focus(); nick = v; if (!bus.demo) SG.set('nick', nick); draw(true); };
+  }
+  function giftS() {
+    const Q = SG.q[17]; root.classList.add('play');
+    m.innerHTML = `<section class="gift"><p class="st">오늘의 선물</p><h2>${Q.title}</h2><p>선배들이 간 길이에요. 궁금한 길을 눌러 보세요.</p>
+      ${Q.ways.map((w, i) => `<details><summary><b>${i + 1}</b>${w.t}</summary><dl><dt>선배들이 간 곳</dt><dd>${w.w}</dd><dt>알아 두기</dt><dd>${w.k}</dd><dt>제미나이 노트북에 넣을 자료</dt><dd>${w.f}</dd><dt>이렇게 물어보세요</dt></dl><pre>${w.p}</pre><button data-c="${i}">문장 복사하기</button></details>`).join('')}
+      <h3>제미나이 노트북 쓰는 법</h3><ol><li>아래 버튼으로 열고, 새 노트북 만들기</li><li>자료(PDF, 사진, 링크) 넣기</li><li>복사한 문장 붙여 넣기</li></ol><a class="go" href="https://notebook.google.com" target="_blank" rel="noopener">제미나이 노트북 열기</a>
+      <p class="chk">AI도 틀려요. 날짜, 인원, 자격은 <b>꼭 원래 공고에서 확인</b>하세요. 찾아내는 건 여러분 몫이에요.</p>
+      <p class="sm">나중에 같은 주소로 들어와도 볼 수 있어요. 계정에 따라 나이 인증이나 학교의 허용이 필요해요. 선배들이 간 곳은 세경고 3D건축인테리어과 진로로드맵에서 가져왔어요.</p></section>`;
+    m.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+      const pre = b.previousElementSibling;
+      try { await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사했어요'; }
+      catch (x) { const r = document.createRange(); r.selectNodeContents(pre); const g = getSelection(); g.removeAllRanges(); g.addRange(r); b.textContent = '문장을 길게 눌러 복사해 주세요'; }
+      setTimeout(() => { b.textContent = '문장 복사하기'; }, 2500);
+    });
   }
   // 도면 실습: 도면 저장 → 문장 복사 → 제미나이
   function planS(Q) {
