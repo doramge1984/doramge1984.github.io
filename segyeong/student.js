@@ -24,7 +24,8 @@ function mountStudent(root, bus, base = '') {
     const a = mine[key()], open = state === 'open';
     if (Q.type === 'make') return make(Q, a);
     if (Q.type === 'plan') return planS(Q);
-    let h = `<section class="q ${open ? 'open' : 'closed'}"><p class="st">${open ? (a != null ? '보냈어요. 마감 전까지 바꿀 수 있어요' : '지금 골라 주세요') : '마감했어요'}</p><h2>${Q.title}</h2>`;
+    let h = `<section class="q ${open ? 'open' : 'closed'}"><p class="st">${open ? (a != null ? '보냈어요. 마감 전까지 바꿀 수 있어요' : Q.type === 'text' ? '지금 적어 주세요' : '지금 골라 주세요') : '마감했어요'}</p><h2>${Q.title}</h2>`;
+    if (!open && result && result.w) h += `<p class="luck">당첨!<small>${SG.esc(nick)}님, 이 화면을 보여 주세요</small></p>`;
     if (!open && result && result.a != null) h += `<p class="res ${a === result.a ? 'ok' : 'no'}">${a == null ? '이번 문제는 못 골랐네요' : a === result.a ? '맞혔어요!' : '속았어요!'}${result.t ? `<small>${SG.esc(result.t)}</small>` : ''}</p>`;
     if (Q.type === 'photo') h += `<div class="ph">` + Q.img.map((n, i) => `<button data-i="${i}" ${open ? '' : 'disabled'} class="${a === i ? 'on' : ''} ${mark(i)}" aria-pressed="${a === i}"><img src="${base}img/s/${n}.jpg" alt="보기 ${L[i]}"><b>${L[i]}</b>${result && result.a != null ? `<span>${i === result.a ? '진짜' : 'AI'}</span>` : ''}</button>`).join('') + `</div>`;
     else {
@@ -32,6 +33,7 @@ function mountStudent(root, bus, base = '') {
       if (Q.o) h += `<div class="op">` + Q.o.map((t, i) => `<button data-i="${i}" ${open ? '' : 'disabled'} class="${a === i ? 'on' : ''} ${mark(i)}" aria-pressed="${a === i}">${t}</button>`).join('') + `</div>`;
       if (Q.type === 'text') h += open ? `<form><input id="sgText" maxlength="${Q.max}" placeholder="${Q.hint}" value="${a ? SG.esc(a) : ''}" autocomplete="off" aria-label="장소"><button>${a ? '바꿔 보내기' : '보내기'}</button></form><p class="sm">${Q.note}</p>` : `<p class="big-a">${a ? SG.esc(a) : '다음 문제를 기다려 주세요'}</p>`;
     }
+    if (Q.anon) h += '<p class="sm">이 답은 이름 없이 숫자만 보여요.</p>';
     h += `<p class="e" role="status"></p></section>`;
     m.innerHTML = h;
     if (!open && root.parentElement) (bus.demo ? root.parentElement : window).scrollTo(0, 0);
@@ -42,7 +44,7 @@ function mountStudent(root, bus, base = '') {
   }
   const mark = i => result && result.a != null ? (i === result.a ? 'right' : 'wrong') : '';
   function join() {
-    m.innerHTML = `<section class="join"><h2>닉네임을 적고 들어오세요</h2><p>정답자 추첨에 쓰여요. 이름 대신 별명도 좋아요.</p><form><input id="sgNick" maxlength="10" placeholder="예: 바닥난방" autocomplete="off" aria-label="닉네임"><button>입장하기</button></form></section>`;
+    m.innerHTML = `<section class="join"><h2>닉네임을 적고 들어오세요</h2><p>앞 화면에 내 답과 함께 보여요. 이름 대신 별명도 좋아요.</p><form><input id="sgNick" maxlength="10" placeholder="예: 바닥난방" autocomplete="off" aria-label="닉네임"><button>입장하기</button></form></section>`;
     m.querySelector('form').onsubmit = e => { e.preventDefault(); const v = m.querySelector('input').value.trim(); if (!v) return m.querySelector('input').focus(); nick = v; if (!bus.demo) SG.set('nick', nick); draw(true); };
   }
   // 도면 실습: 도면 저장 → 문장 복사 → 제미나이
@@ -96,7 +98,7 @@ function mountStudent(root, bus, base = '') {
       const c = (await bus.ctl())[0]; err = 0;
       const fresh = c && Date.now() - new Date(c.at) < 3 * 3600e3;
       round = fresh ? c.r : null; cur = fresh ? c.q : null; state = fresh && c.q ? c.s : 'wait';
-      result = state === 'closed' ? { a: c.a, t: c.t } : null;
+      result = state === 'closed' ? { a: c.a, t: c.t, w: c.w === dev } : null;
     } catch (e) { err++; }
     draw();
   }
