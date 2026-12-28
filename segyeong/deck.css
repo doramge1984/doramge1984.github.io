@@ -136,3 +136,4 @@
 .deck .kid0 h2{font-size:calc(64*var(--u))}.deck .kid0>p{margin-top:calc(24*var(--u))}.deck .kid0 ol{margin-bottom:calc(34*var(--u))}.deck .kid0 li{padding:calc(24*var(--u)) calc(8*var(--u)) calc(20*var(--u));font-size:calc(42*var(--u))}.deck .kid0 li svg{display:block;height:calc(180*var(--u));margin:0 auto calc(14*var(--u))}
 .deck .look li{font-size:calc(48*var(--u))}.deck .look li b{color:var(--blue)}.deck .look ul{gap:calc(22*var(--u))}.deck .look h1{font-size:calc(76*var(--u));white-space:nowrap}
 .deck .look h2 b{color:var(--blue)}
+.deck .kid0 li{white-space:nowrap}
