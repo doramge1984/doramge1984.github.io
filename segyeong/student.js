@@ -4,7 +4,7 @@ function mountStudent(root, bus, base = '') {
   let round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
   let dev = SG.get('dev', null); if (!dev) { dev = Math.random().toString(36).slice(2, 10); SG.set('dev', dev); }
   if (bus.demo) dev = 'me';
-  let nick = bus.demo ? '' : SG.get('nick', ''), nickR = bus.demo ? '' : SG.get('nickR', '');
+  let nick = bus.demo ? '예시학생' : SG.get('nick', ''), nickR = bus.demo ? '' : SG.get('nickR', '');
   const when = r => +String(r || '').slice(1) || 0;
   const mine = bus.demo ? {} : SG.get('mine', {});
   const key = () => round + '_' + cur;
@@ -24,7 +24,7 @@ function mountStudent(root, bus, base = '') {
     if (!round && !bus.demo && SG.get('gift', 0)) return giftS();
     if (!nick) return join();
     const Q = SG.q[cur];
-    if (!Q || state === 'wait') return void (m.innerHTML = `<section class="wait"><div class="plan"><i></i><i></i><i></i></div><h2>${SG.esc(nick)}님, 반가워요</h2><p>${err > 2 ? '연결이 잠깐 끊겼어요. 다시 찾고 있어요.' : '앞 화면에서 문제가 나오면 여기에도 바로 열려요.'}</p></section>`);
+    if (!Q || state === 'wait') return void (m.innerHTML = `<section class="wait"><div class="plan"><i></i><i></i><i></i></div><h2>${SG.esc(nick)}님, 반가워요</h2><p>${err > 2 ? '연결이 잠깐 끊겼어요. 다시 찾고 있어요.' : '지금은 앞 화면을 봐 주세요. 문제가 나오면 여기도 바로 바뀌어요.'}</p></section>`);
     const a = mine[key()], open = state === 'open';
     if (Q.type === 'make') return make(Q, a);
     if (Q.type === 'plan') return planS(Q);
