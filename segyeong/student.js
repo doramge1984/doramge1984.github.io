@@ -138,6 +138,14 @@ function mountStudent(root, bus, base = '') {
       snd.onclick = () => { if (tapP.length) send(tapP.slice(), snd); };
     }
     pins(); zoom();
+    // 마감 뒤 선생님이 순위를 보여 주면, 내 점수와 정답 자리가 나옵니다.
+    if (!open && result && result.sp) {
+      const hit = p => { let b = -1, m = 7; result.sp.forEach((d, k) => { const e = Math.hypot(p[0] - d[0], (p[1] - d[1]) * .69); if (e < m) { m = e; b = k; } }); return b; }, got = new Set((a || []).map(hit).filter(k => k >= 0));
+      m.querySelector('h2').textContent = a ? `여섯 곳 중 ${got.size}곳을 찾았어요!` : '이번에는 못 보냈네요'; m.querySelector('.st').textContent = '내 점수';
+      m.querySelector('.st').nextElementSibling.nextElementSibling.textContent = got.size > 3 ? '도면을 정말 잘 읽네요.' : got.size ? '잘 찾았어요. 못 찾은 곳도 살펴보세요.' : '아래 노란 동그라미가 정답이에요.';
+      hs.querySelectorAll('i').forEach(x => x.remove());
+      result.sp.forEach((d, k) => { const x = document.createElement('i'); x.className = got.has(k) ? 'ok' : 'ans'; x.textContent = got.has(k) ? '✓' : ''; x.style.left = d[0] + '%'; x.style.top = d[1] + '%'; hs.append(x); });
+    }
   }
   // 도면 실습: 도면 저장 → 문장 복사 → 제미나이
   function planS(Q) {
@@ -199,7 +207,7 @@ function mountStudent(root, bus, base = '') {
       // 선생님이 새 강의를 시작하면 닉네임을 다시 받습니다.
       if (nick && round && round !== nickR) { if (nickR && when(round) > when(nickR)) nick = ''; if (!nickR || !nick) { nickR = round; if (!bus.demo) { SG.set('nick', nick); SG.set('nickR', nickR); } } }
       hint = (fresh && c.h) || ''; sec = (fresh && +c.sec) || 1; openAt = fresh && !c.h ? Date.parse(c.at) + 4000 : 0;
-      result = state === 'closed' ? { a: c.a, t: c.t, w: c.w === dev } : null;
+      result = state === 'closed' ? { sp: c.sp, a: c.a, t: c.t, w: c.w === dev } : null;
     } catch (e) { err++; }
     draw();
   }
