@@ -75,7 +75,7 @@ const SLIDES = [
   { t: 'text', on: 0, q: 11, end: '이 질문이 여러분을 데려갈 거예요', n: `<p>마지막으로 하나만 써 주세요. 건축으로 풀어 보고 싶은 나의 질문. "만약"으로 시작하면 쉬워요. 만약 버스 정류장이 따뜻하다면? 이런 거요.</p><p class="do">1분. 두세 개 읽어 줍니다.</p>` },
   { t: 'end1', steps: 1, n: `<p>방금 그랬죠. 푹 빠져서 해 본 사람이 제일 잘 안다고요. <b>그럼 AI가 한 번도 못 해 본 건 뭘까요?</b></p><p class="do">한두 명 답을 들어 보고, 천천히 →</p><p>AI는 1분이면 집을 그려요. 그런데 <b>그 집에 살아 본 적은 없어요.</b> 추워 본 적도 없고, 비 오는 날 창밖을 본 적도 없어요.</p><p class="do">잠깐 조용히 있다가 다음 장으로 넘깁니다.</p>` },
   { t: 'end2', steps: 4, li: ['겨울에 추웠던 교실', '친구랑 떠들던 계단', '혼자 있고 싶을 때 가던 자리'], n: `<p><b>살아 본 건, 여러분이에요.</b></p><p class="do">→ 를 누를 때마다 한 줄씩 나옵니다. 천천히 읽어 줍니다.</p><p>겨울에 추웠던 교실. 친구랑 떠들던 계단. 혼자 있고 싶을 때 가던 자리. 다들 하나씩 떠오르죠?</p><p>추워 봤으니까 따뜻한 교실을 만들 수 있고, 혼자 있고 싶어 봤으니까 그런 자리를 만들어 줄 수 있어요. 이건 AI한테 없는 거예요.</p><p class="do">2초 쉬고 →</p><p><b>이 경험이 더해질 때, AI가 만든 결과물이 비로소 내 것이 돼요.</b></p><p class="do">바로 이어서 다음 장으로 넘깁니다. 배경이 그대로 이어집니다.</p>` },
-  { t: 'last', q: 17, free: 1, steps: 2, n: `<p>오늘 처음에 한 질문, 기억나요? AI가 도면을 그리는데, 나는 왜 건축을 배우지?</p><p>배운 것, 푹 빠져서 해 본 것, 살아 본 것. 그걸 더해서 <b>AI가 만든 대단한 결과물을, 내 것으로 만드는 사람.</b></p><p class="do">2초 쉬고, 학생들을 보면서 →</p><p><b>그 사람이, 바로 여러분이에요.</b></p><p class="do">3초쯤 쉽니다. → 눈 내리는 밤이 새해 아침으로 바뀌고 해가 뜹니다.</p><p><b>언젠가, 여러분이 만든 곳에서 누군가가 살아가요. 2027년, 화이팅!</b></p><p class="do">3초쯤 쉽니다.</p><p>그리고 지금 휴대폰에 <b>선물</b>을 하나 보냈어요. 자소서 쓰는 법, AI 면접 연습, 제미나이 노트북 쓰는 법, 그리고 선배들이 간 길 네 가지예요. 집에 가서 열어 보세요. <b>창을 닫아도 괜찮아요. 아까 그 QR 주소로 다시 들어오면 또 볼 수 있어요.</b> 맨 위 '나에게 보내 두기'를 눌러서 카톡으로 보내 두면 더 편해요. 고맙습니다.</p><p class="do">이 화면에서는 →를 눌러도 넘어가지 않습니다. 띄운 채로 질문 하나를 받습니다. 시간이 남으면 아래 '추첨'을 누릅니다. 오늘 들어온 모두의 이름이 나무 전구에 걸립니다. 몇 명 뽑을지(1~5명) 누르면 불빛이 돌다가 한 명씩 멈춥니다. 룰렛에서 이미 당첨된 사람은 빠집니다. 화면에 QR이 있어서, 튕기거나 늦은 학생도 지금 들어오면 3초쯤 뒤 전구가 생깁니다. 한 번 들어온 학생은 휴대폰이 꺼져도 이름이 남아 있습니다. 곤란한 이름은 시작하기 전에 그 전구를 누르면 빠집니다. '닫기'를 누르면 이 화면으로 돌아옵니다. 그다음 앞에서 단체 사진을 찍습니다. '그 사람이, 바로 여러분이에요' 화면에서 찍고 싶으면 ← 를 한 번 누릅니다.</p>` },
+  { t: 'last', q: 17, free: 1, steps: 2, n: `<p>오늘 처음에 한 질문, 기억나요? AI가 도면을 그리는데, 나는 왜 건축을 배우지?</p><p>배운 것, 푹 빠져서 해 본 것, 살아 본 것. 그걸 더해서 <b>AI가 만든 대단한 결과물을, 내 것으로 만드는 사람.</b></p><p class="do">2초 쉬고, 학생들을 보면서 →</p><p><b>그 사람이, 바로 여러분이에요.</b></p><p class="do">3초쯤 쉽니다. → 눈 내리는 밤이 새해 아침으로 바뀌고 해가 뜹니다.</p><p><b>언젠가, 여러분이 만든 곳에서 누군가가 살아가요. 2027년, 화이팅!</b></p><p class="do">3초쯤 쉽니다.</p><p>그리고 지금 휴대폰에 <b>선물</b>을 하나 보냈어요. 자소서 쓰는 법, AI 면접 연습, 제미나이 노트북 쓰는 법, 그리고 선배들이 간 길 네 가지예요. 집에 가서 열어 보세요. <b>창을 닫아도 괜찮아요. 아까 그 QR 주소로 다시 들어오면 또 볼 수 있어요.</b> 맨 위 '나에게 보내 두기'를 눌러서 카톡으로 보내 두면 더 편해요. 고맙습니다.</p><p class="do">이 화면에서는 →를 눌러도 넘어가지 않습니다. 띄운 채로 질문 하나를 받습니다. 시간이 남으면 화면의 <b>'마지막 선물 추첨'</b>을 누릅니다. 오늘 들어온 모두의 이름이 나무 전구에 걸립니다. 몇 명 뽑을지(1~5명) 고르고 '추첨 시작'(또는 →)을 누르면 불빛이 나무를 감고 돌다가 한 명씩 멈추고 폭죽이 터집니다. 끝나면 '더 뽑기'(뽑힌 사람 빼고 추가)와 '다시 뽑기'(이번 결과 취소)를 고를 수 있습니다. 룰렛에서 이미 당첨된 사람은 빠집니다. 화면에 QR이 있어서, 튕기거나 늦은 학생도 지금 들어오면 3초쯤 뒤 전구가 생깁니다. 한 번 들어온 학생은 휴대폰이 꺼져도 이름이 남아 있습니다. 곤란한 이름은 시작하기 전에 그 전구를 누르면 빠집니다. '닫기'를 누르면 이 화면으로 돌아옵니다. 그다음 앞에서 단체 사진을 찍습니다. '그 사람이, 바로 여러분이에요' 화면에서 찍고 싶으면 ← 를 한 번 누릅니다.</p>` },
 
   // 보관: 강의 순서에는 안 나오고 번호로만 갈 수 있습니다. 쓰려면 keep: 1 을 지우고 원하는 자리로 옮깁니다.
   { keep: 1, t: 'frames', steps: 1, f: [['q1c', 1974, '바위 집'], ['q2a', 1997, '바구니 건물'], ['front', 2019, '소각장 스키장']], n: `<p>오늘 본 이곳들도 전부 누군가가 만든 곳이에요.</p><p class="do">→</p><p>이 칸은 비워 뒀어요. <b>여러분 자리예요.</b></p>` },
@@ -122,7 +122,7 @@ function mountDeck(root, bus, base = '../') {
   let round = bus.demo ? 'DEMO' : SG.get('round', null); if (!round) { round = 'S' + Date.now(); SG.set('round', round); }
   if (!bus.demo) closedList = SG.get('closed-' + round, {});
   root.classList.add('deck');
-  root.innerHTML = `<div class="stage"><div class="slide"></div><nav><button class="no" data-k="g" title="슬라이드 번호로 가기"></button><button data-k="q" title="QR코드 크게 보기 (Q)">QR코드</button><button data-k="l" title="들어온 사람 모두에서 뽑기">추첨</button><button data-k="n">대본</button><button data-k="f">전체 화면</button><button data-k="r">새 강의</button><button data-k="p" aria-label="이전">←</button><button data-k="x" aria-label="다음">→</button></nav><div class="jump" hidden></div></div><aside hidden></aside>`;
+  root.innerHTML = `<div class="stage"><div class="slide"></div><nav><button class="no" data-k="g" title="슬라이드 번호로 가기"></button><button data-k="q" title="QR코드 크게 보기 (Q)">QR코드</button><button data-k="l" title="들어온 사람 모두에서 뽑기">추첨</button><button data-k="n">대본</button><button data-k="f">전체 화면</button><button data-k="u" title="화면이 이상할 때. 지금 슬라이드로 다시 열립니다">새로고침</button><button data-k="r">새 강의</button><button data-k="p" aria-label="이전">←</button><button data-k="x" aria-label="다음">→</button></nav><div class="jump" hidden></div></div><aside hidden></aside>`;
   const S = () => SLIDES[i], slide = $('.slide');
   const plan = `<svg class="plan" viewBox="0 0 700 620" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9"><path d="M60 90H640V560H430M330 560H60V90M300 90V270M300 350V400H60M300 270H420M500 270H640M500 270V400"/></g><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M330 560V460A100 100 0 0 1 430 560M300 350H220A80 80 0 0 1 300 270M420 270V190A80 80 0 0 1 500 270"/><path d="M60 40H640M60 28V52M300 28V52M640 28V52M20 90V560M8 90H32M8 400H32M8 560H32" /></g><g class="q"><text x="170" y="300">왜?</text></g></svg>`;
 
@@ -206,7 +206,7 @@ function mountDeck(root, bus, base = '../') {
     if (s.t === 'game') { const v = k => step >= k ? 'on' : 'off'; return `<div class="game"><header><h1>게임 좋아하는 사람?</h1><ul>${['로블록스', '발로란트', '롤', '브롤스타즈', '마인크래프트', '배틀그라운드', 'FC 온라인'].map(x => `<li>${x}</li>`).join('')}</ul></header><p>AI가 게임 공략을 <b>틀리게</b> 말하면?</p>${step < 1 ? `<img src="${base}img/blocks.jpg" alt="블록 게임 속에서 사람들이 건물을 짓는 장면">` : `<div><section class="${v(1)}"><small>푹 빠져 본 사람</small><q>어? 그거 아닌데?</q><strong>바로 알아요</strong></section><section class="n ${v(2)}"><small>안 해 본 사람</small><q>아, 그렇구나</q><strong>그냥 믿어요</strong></section></div><h2 class="${v(3)}">건축도 똑같아요. <u class="${v(4)}">푹 빠져 본 사람이, AI를 제일 잘 써요</u></h2>`}</div>`; }
     if (s.t === 'mat') return `<div class="mat"><h1>그 수준은<br>어디서<br>쌓일까요?</h1><ol><li class="top ${step >= 4 ? 'on' : 'off'}">전부 내 실력이 돼요</li>${s.li.map((x, k) => `<li class="${step > k ? 'on' : 'off'}">${x}</li>`).reverse().join('')}</ol></div>`;
     if (s.t === 'secret') return `<div class="match secret"><p>마지막으로, 비밀 하나</p><h1 class="${step ? 'on' : 'off'}">이 강의도<br>AI랑 만들었어요</h1><div class="${step > 1 ? 'on' : 'off'}"><b><u>건축은, 여러분이 할 수 있어요</u></b></div></div>`;
-    if (s.t === 'last') return step > 1 ? `<div class="fin finB finS last9 bye">${snow(1)}<h1>언젠가,<br>여러분이 만든 곳에서<br>누군가가 살아가요</h1><h1 class="y rise">2027년, 화이팅!</h1></div>` : `<div class="fin finB finS last9">${snow(0)}<h1>AI가 만든 대단한 결과물을<br>내 것으로 만드는 사람</h1><h1 class="y ${step ? 'on' : 'off'}">그 사람이,<br>바로 여러분이에요</h1></div>`;
+    if (s.t === 'last') return step > 1 ? `<div class="fin finB finS last9 bye">${snow(1)}<h1>언젠가,<br>여러분이 만든 곳에서<br>누군가가 살아가요</h1><h1 class="y rise">2027년, 화이팅!</h1><button class="gift9">마지막 선물 추첨</button></div>` : `<div class="fin finB finS last9">${snow(0)}<h1>AI가 만든 대단한 결과물을<br>내 것으로 만드는 사람</h1><h1 class="y ${step ? 'on' : 'off'}">그 사람이,<br>바로 여러분이에요</h1></div>`;
     if (s.t === 'frames') return `<div class="frames"><h2>${step ? '이 칸은, <u>여러분 자리예요</u>' : '이곳들도, 누군가가 만든 곳이에요'}</h2><div>${s.f.map(([i, y, t]) => `<figure><img src="${base}img/${i}.jpg" alt="${t}"><b>${y}</b><p>${t}</p></figure>`).join('')}<figure class="${step ? 'on' : 'off'}"><div></div><b>20__</b><p>만든 사람</p></figure></div></div>`;
     if (s.t === 'match') return `<div class="match"><p>이렇게 그럴듯한데,</p><h1>AI 말, 다 믿어도 될까?</h1><div class="${step ? 'on' : 'off'}"><b><u>도면으로 시험해 봐요</u></b></div></div>`;
     if (s.t === 'plan' && !step) return `<div class="howto"><div><h2>도면을 주면, 그대로 지어 줄까?</h2>${clock()}</div><ol><li><h3><b>1</b> 도면 저장하기</h3><img src="${base}img/how1.jpg" alt="학생 휴대폰 화면: 평면도와 도면 저장하기 버튼"></li><li><h3><b>2</b> 문장 복사하기</h3><img src="${base}img/how2.jpg" alt="학생 휴대폰 화면: 문장과 문장 복사하기 버튼"></li><li><h3><b>3</b> 제미나이에 둘 다 넣기</h3><div class="inp"><figure><img src="${base}img/plan.jpg" alt="도면"><figcaption>＋ 눌러서 도면 넣기</figcaption></figure><p>${Q.ask}</p><small>복사한 문장 붙여 넣기</small><strong>보내기</strong></div></li></ol></div>`;
@@ -340,18 +340,19 @@ function mountDeck(root, bus, base = '../') {
   // 추첨 돌림판: 정답자 이름이 돌다가 한 명에서 멈춥니다. 이번 강의에서 이미 당첨된 사람은 빼고 돌립니다.
   let won = bus.demo ? [] : SG.get('won-' + round, []), spin = 0;
   // 전구 나무 추첨: 이번 강의에 들어온 모두의 이름이 전구가 됩니다. 몇 명 뽑을지 누르면 불빛이 돌다가 한 명씩 멈춥니다.
-  let crowd = null, glow = 0, seek = 0;
+  let crowd = null, glow = 0, seek = 0, many = 1, bag = [], last = [];
   const full = x => x.n || '이름 없음';
   async function pickAll() {
     if (spin || crowd) return; const r0 = round; let L;
     try { L = sgLatest(await bus.all(round)); off(false); } catch (e) { return off(true); }
     if (r0 !== round || !jump.hidden) return;
-    crowd = L; jump.hidden = false; ctl({ q: 21, s: 'open' }); lights();
+    crowd = L; bag = []; last = []; jump.hidden = false; ctl({ q: 21, s: 'open' }); lights();
     // 고르기 전에 들어온 학생도 나무에 더합니다.
-    seek = setInterval(async () => { if (spin || !crowd) return; try { const n = sgLatest(await bus.all(round)); if (!spin && crowd && n.length !== crowd.length) { crowd = n; lights(); } } catch (e) {} }, 3000);
+    seek = setInterval(async () => { const idle = () => !spin && crowd && jump.querySelector('.nums'); if (!idle()) return; try { const n = sgLatest(await bus.all(round)); if (idle() && n.length !== crowd.length) { crowd = n; lights(); } } catch (e) {} }, 3000);
   }
   function lights() {
-    const P = crowd.filter(x => !veil.has(x.d) && !won.includes(x.d)), N = P.length, R = Math.max(3, Math.ceil(Math.sqrt(2 * N) * 1.15));
+    const P = crowd.filter(x => !veil.has(x.d) && !won.includes(x.d)), N = P.length; many = Math.max(1, Math.min(many, N));
+    const R = Math.max(3, Math.ceil(Math.sqrt(2 * N) * 1.15));
     // 아래로 갈수록 넓은 줄에 나눠 걸고, 가장 빡빡한 줄에 글자 크기를 맞춥니다.
     const sm = [...Array(R)].map((_, k) => k + 1), T = sm.reduce((a, b) => a + b, 0), rows = []; let c = 0, acc = 0;
     sm.forEach((w, k) => { acc += w; const e = Math.round(N * acc / T); rows.push(P.slice(c, e)); c = e; });
@@ -361,26 +362,43 @@ function mountDeck(root, bus, base = '../') {
     const col = ['#ffd43b', '#ff8a7a', '#8fc7ff', '#fff'];
     const B = rows.map((q, k) => { const tot = q.reduce((a, x) => a + len(x) * f, 0), gap = Math.max(0, (wid(k) - tot) / (q.length + 1)); let x0 = 520 - wid(k) / 2 + Math.max(0, gap) - (gap ? 0 : (tot - wid(k)) / 2);
       return q.map((x, j) => { const w = len(x) * f, g = `<g class="bulb" data-b="${esc(x.d)}" style="--c:${col[(k + j) % 4]}"><rect x="${(x0 + f * .12).toFixed(1)}" y="${(y(k) - f * .72).toFixed(1)}" width="${(w - f * .24).toFixed(1)}" height="${(f * 1.44).toFixed(1)}" rx="${(f * .72).toFixed(1)}"/><circle cx="${(x0 + f * .72).toFixed(1)}" cy="${y(k).toFixed(1)}" r="${(f * .25).toFixed(1)}"/><text x="${(x0 + f * 1.15).toFixed(1)}" y="${(y(k) + f * .35).toFixed(1)}" font-size="${f.toFixed(1)}">${esc(cut(full(x)))}</text></g>`; x0 += w + gap; return g; }).join(''); }).join('');
-    jump.innerHTML = `<div class="xm">${snow(0)}<svg class="tree7" viewBox="0 0 1040 900" aria-hidden="true"><path class="tr" d="M520 70L700 330H630L830 560H745L1030 815H10L295 560H210L410 330H340Z"/><rect class="tr" x="470" y="815" width="100" height="65"/><path class="star" d="M520 18l14 34 37 3-28 24 9 36-32-20-32 20 9-36-28-24 37-3z"/>${B}</svg><section><button data-k="z" class="cl">닫기</button><p>오늘 함께한 <b>${crowd.filter(x => !veil.has(x.d)).length}명</b> 중에서</p>${N ? `<h1>마지막 선물,<br>몇 명 뽑을까요?</h1><div class="nums">${[1, 2, 3, 4, 5].filter(v => v <= N).map(v => `<button data-m="${v}">${v}명</button>`).join('')}</div>` : `<h1>${won.length && crowd.length ? '모두 당첨됐어요' : '아직 들어온<br>사람이 없어요'}</h1>`}<ol></ol><div class="in9"><div></div><p>내 이름이 없으면<br><b>지금 들어오세요</b></p></div></section></div>`;
+    jump.innerHTML = `<div class="xm">${snow(0)}<svg class="tree7" viewBox="0 0 1040 900" aria-hidden="true"><path class="tr" d="M520 70L700 330H630L830 560H745L1030 815H10L295 560H210L410 330H340Z"/><rect class="tr" x="470" y="815" width="100" height="65"/><path class="star" d="M520 18l14 34 37 3-28 24 9 36-32-20-32 20 9-36-28-24 37-3z"/>${B}</svg><svg class="boom9" viewBox="0 0 1600 900" aria-hidden="true"></svg><section><button data-k="z" class="cl">닫기</button><p>오늘 함께한 <b>${crowd.filter(x => !veil.has(x.d)).length}명</b> 중에서</p><h1>마지막 선물,<br>몇 명 뽑을까요?</h1><div class="nums">${[1, 2, 3, 4, 5].map(v => `<button data-m="${v}" class="${v === many ? 'sel' : ''}" ${v > Math.max(N, 1) ? 'disabled' : ''}>${v}명</button>`).join('')}</div><button class="start9" data-m="s" ${N ? '' : 'disabled'}>${N ? '추첨 시작' : won.length && crowd.length ? '모두 당첨됐어요' : '학생이 들어오면 시작돼요'}</button><ol></ol><div class="in9"><div></div><p>내 이름이 없으면<br><b>지금 들어오세요</b></p></div></section></div>`;
     if (window.QRCode) new QRCode(jump.querySelector('.in9>div'), { text: SG.site, width: 400, height: 400, colorDark: '#10243f', colorLight: '#ffffff' });
     const G = [...jump.querySelectorAll('.bulb')]; clearInterval(glow);
     glow = setInterval(() => { G.forEach(g => g.classList.toggle('lit', Math.random() < .28)); }, 520);
   }
-  async function draws(m) {
-    if (spin) return; spin = 1; clearInterval(glow); const r0 = round, me = crowd, box = jump.querySelector('section'), ok = () => crowd === me && round === r0 && box.isConnected, nap = t => new Promise(z => setTimeout(z, t));
-    box.querySelector('h1').innerHTML = '누가 될까요?'; box.querySelector('.nums').remove(); box.querySelector('.in9').remove(); const ol = box.querySelector('ol'); box.classList.add('go');
-    const G = [...jump.querySelectorAll('.bulb')].map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map(x => x[1]), W = G.slice(0, m), got = []; jump.querySelector('.xm').classList.add('run');
-    G.forEach(g => g.classList.remove('lit'));
-    for (const g of W) {
-      const rest = G.filter(x => !x.classList.contains('win')); let prev = null;
-      // 불빛이 빠르게 돌다가 점점 느려져서 멈춥니다.
-      for (let t = 55; t < 420; t *= got.length ? 1.17 : 1.075) { let n = rest[Math.floor(Math.random() * rest.length)]; if (n === prev) n = rest[Math.floor(Math.random() * rest.length)]; if (prev) prev.classList.remove('lit'); n.classList.add('lit'); prev = n; await nap(t); if (!ok()) return; }
-      if (prev) prev.classList.remove('lit'); g.classList.add('win'); g.parentNode.append(g);
-      const x = me.find(v => v.d === g.dataset.b); got.push(x); won.push(x.d); if (!bus.demo) SG.set('won-' + round, won);
-      const li = document.createElement('li'); li.textContent = full(x); ol.append(li); await nap(1100); if (!ok()) return;
+  // 폭죽: 나무 위 한 점에서 불꽃이 퍼집니다.
+  function boom(x, y, k = 1) {
+    const sky = jump.querySelector('.boom9'); if (!sky) return; const C = ['#ffd43b', '#ff6b57', '#8fc7ff', '#fff'], g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${x} ${y})`); sky.append(g); setTimeout(() => g.remove(), 1500);
+    for (let a = 0; a < 34; a++) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), t = a / 34 * Math.PI * 2 + Math.random() * .2, d = (a % 2 ? 190 : 120) * k * (.8 + Math.random() * .35), px = Math.cos(t) * d, py = Math.sin(t) * d;
+      c.setAttribute('r', (a % 3 ? 6 : 10) * Math.sqrt(k)); c.setAttribute('fill', C[a % 4]); g.append(c);
+      if (c.animate) c.animate([{ transform: 'translate(0px,0px)', opacity: 1 }, { transform: `translate(${px}px,${py}px)`, opacity: 1, offset: .55 }, { transform: `translate(${px * 1.12}px,${py * 1.12 + 70 * k}px)`, opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.12,.7,.3,1)', fill: 'forwards' });
     }
-    box.querySelector('h1').innerHTML = '축하해요!'; jump.querySelector('.xm').classList.add('end'); ctl({ q: 21, s: 'closed', ws: won });
-    spin = 0; const b = document.createElement('button'); b.className = 'more'; b.dataset.m = 0; b.textContent = '더 뽑기'; box.append(b);
+  }
+  async function draws(m) {
+    if (spin) return; spin = 1; clearInterval(glow); const r0 = round, me = crowd, xm = jump.querySelector('.xm'), box = xm.querySelector('section'), ok = () => crowd === me && round === r0 && box.isConnected, nap = t => new Promise(z => setTimeout(z, t));
+    box.querySelector('h1').innerHTML = '누가 될까요?'; ['.nums', '.start9', '.in9'].forEach(q => box.querySelector(q).remove()); const ol = box.querySelector('ol'); xm.classList.add('run');
+    // 불빛이 지나가는 길: 아래에서 위로, 한 줄은 오른쪽으로 다음 줄은 왼쪽으로 나무를 감고 올라갑니다.
+    const at = g => { const b = g.querySelector('rect'), v = n => +b.getAttribute(n); return [v('x') + v('width') / 2, v('y') + v('height') / 2]; };
+    const by = {}; xm.querySelectorAll('.bulb').forEach(g => { g.classList.remove('lit'); const y = Math.round(at(g)[1]); (by[y] = by[y] || []).push(g); });
+    const G = Object.keys(by).sort((a, b) => b - a).flatMap((y, k) => { const q = by[y].sort((a, b) => at(a)[0] - at(b)[0]); return k % 2 ? q.reverse() : q; });
+    const W = G.map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).slice(0, m).map(x => x[1]); last = [];
+    for (const g of W) {
+      const O = G.filter(x => !x.classList.contains('win')), n = O.length, end = O.indexOf(g), slow = last.length ? 9 : 13, fast = last.length ? 40 : 75, go = Math.max(fast, n) + slow; let tail = [];
+      // 빠르게 감아 돌다가 끝에서 점점 느려져 뽑힌 전구에 멈춥니다.
+      for (let k = go; k >= 0; k--) {
+        const c = O[(((end - k) % n) + n) % n]; tail.forEach(x => x.classList.remove('lit', 'tl')); tail = [c, ...tail.filter(x => x !== c)].slice(0, k > 3 ? 4 : 1); tail.forEach((x, z) => x.classList.add(z ? 'tl' : 'lit'));
+        await nap(k > slow ? 26 : 50 + (slow - k) * (slow - k) * 330 / (slow * slow)); if (!ok()) return;
+      }
+      tail.forEach(x => x.classList.remove('lit', 'tl')); g.classList.add('win'); g.parentNode.append(g); boom(...at(g));
+      const x = me.find(v => v.d === g.dataset.b); last.push(x.d); won.push(x.d); if (!bus.demo) SG.set('won-' + round, won);
+      const li = document.createElement('li'); li.textContent = full(x); ol.append(li); await nap(1200); if (!ok()) return;
+    }
+    box.querySelector('h1').innerHTML = '축하해요!'; xm.classList.add('end'); bag = [...bag, ...last]; ctl({ q: 21, s: 'closed', ws: bag });
+    box.insertAdjacentHTML('beforeend', `<div class="next9"><button data-m="0">더 뽑기</button><button data-m="0" data-re="1">다시 뽑기</button><small>더 뽑기: 뽑힌 사람은 빼고 또 뽑아요<br>다시 뽑기: 이번 결과를 취소해요</small></div>`); spin = 0;
+    for (let k = 0; k < 6; k++) { boom(180 + Math.random() * 1240, 130 + Math.random() * 380, 1.25); await nap(280); if (!ok()) return; }
   }
   function resync() { const s = S(); if (!s.q) return ctl({ q: 0, s: 'wait' }); const kn = s.t === 'know'; if (s.free || !step || (kn && step < 2)) return ctl({ q: s.q, s: 'open', ...(s.sec ? { sec: s.sec } : {}), ...(kn ? { h: 1 } : {}) }); shutS(s); }
   function pick() {
@@ -456,7 +474,9 @@ function mountDeck(root, bus, base = '../') {
     if (b && b.dataset.nx) { veil.add(b.dataset.nx); return S().t === 'spot' ? draw() : tally(); }
     if (b && b.dataset.v) { veil.add(b.dataset.v); tally(); return openNames(+b.dataset.w2); }
     if (b && b.dataset.y) return renew();
-    if (b && b.dataset.m) return +b.dataset.m ? draws(+b.dataset.m) : (ctl({ q: 21, s: 'open' }), lights());
+    if (b && b.dataset.m === 's') return draws(many);
+    if (b && b.dataset.m) { if (+b.dataset.m) { many = +b.dataset.m; return jump.querySelectorAll('.nums button').forEach(x => x.classList.toggle('sel', x === b)); } if (b.dataset.re) { won = won.filter(d => !last.includes(d)); bag = bag.filter(d => !last.includes(d)); if (!bus.demo) SG.set('won-' + round, won); } last = []; ctl({ q: 21, s: 'open' }); return lights(); }
+    if (b && b.classList.contains('gift9')) return pickAll();
     const bu = e.target.closest('.bulb'); if (bu) { if (!spin && jump.querySelector('.nums')) { veil.add(bu.dataset.b); lights(); } return; } // 곤란한 이름은 눌러서 뺍니다.
     if (e.target.closest('.jump')) { if (b && b.dataset.k === 'z') shut(); return; }
     if (!b) { if (e.target.closest('.stage')) go(1); return; }
@@ -465,9 +485,9 @@ function mountDeck(root, bus, base = '../') {
     if (b.dataset.h) { hide.add(b.dataset.h); return tally(); }
     const k = b.dataset.k; if (k === 'x') go(1); if (k === 'p') go(-1); if (k === 'n') notes(); if (k === 'g') { jump.hidden ? openJump() : shut(); }
     if (k === 'f') { try { document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen(); } catch (x) {} }
-    if (k === 'r') askNew(); if (k === 'q') { b.blur(); showQr(); } if (k === 'l') { b.blur(); pickAll(); }
+    if (k === 'r') askNew(); if (k === 'q') { b.blur(); showQr(); } if (k === 'l') { b.blur(); pickAll(); } if (k === 'u') location.reload();
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !jump.hidden) return shut(); if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey) return; const k = e.key; if (!jump.hidden && jump.querySelector('.ask,.qrv,.xm')) { if (jump.querySelector('.xm')) { if (/^[1-5]$/.test(k)) { const b = jump.querySelector(`[data-m="${k}"]`); if (b) b.click(); } if (k !== 'Tab' && k !== 'Enter') e.preventDefault(); return; } if (['q', 'Q', 'ㅂ', ' ', 'ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'n', 'f'].includes(k)) { e.preventDefault(); shut(); } return; } if (/^[0-9]$/.test(k)) { e.preventDefault(); return openJump(k); } if (['ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(1); } if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); go(-1); } if (k === 'q' || k === 'Q' || k === 'ㅂ') showQr(); if (k === 'n' || k === 'N' || k === 'ㅜ') notes(); if (k === 'f' || k === 'F' || k === 'ㄹ') $('[data-k=f]').click(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !jump.hidden) return shut(); if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey) return; const k = e.key; if (!jump.hidden && jump.querySelector('.ask,.qrv,.xm')) { if (jump.querySelector('.xm')) { if (/^[1-5]$/.test(k)) { const b = jump.querySelector(`[data-m="${k}"]`); if (b && !b.disabled) b.click(); } if (['Enter', 'ArrowRight', 'PageDown', ' '].includes(k)) { const b = jump.querySelector('.start9'); if (b && !b.disabled) b.click(); } if (k !== 'Tab') e.preventDefault(); return; } if (['q', 'Q', 'ㅂ', ' ', 'ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'n', 'f'].includes(k)) { e.preventDefault(); shut(); } return; } if (/^[0-9]$/.test(k)) { e.preventDefault(); return openJump(k); } if (['ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(1); } if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); go(-1); } if (k === 'q' || k === 'Q' || k === 'ㅂ') showQr(); if (k === 'n' || k === 'N' || k === 'ㅜ') notes(); if (k === 'f' || k === 'F' || k === 'ㄹ') $('[data-k=f]').click(); });
   // 새로고침해도 보던 장으로 돌아옵니다(2시간 안).
   const pos = SG.get(bus.demo ? 'pos-demo' : 'pos', null); if (pos && Date.now() - pos.at < 72e5 && SLIDES[pos.i]) i = pos.i;
   enter();
