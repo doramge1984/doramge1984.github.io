@@ -55,7 +55,7 @@ function mountStudent(root, bus, base = '') {
   function giftS() {
     const Q = SG.q[17]; root.classList.add('play');
     m.innerHTML = `<section class="gift"><p class="st">오늘의 선물</p><h2>${Q.title}</h2><p>집에서 이어서 해 보세요. 궁금한 것을 눌러 보세요.</p>
-      <h3>제미나이에게 물어보기</h3><details><summary>AI에게 진로 인터뷰 받기</summary><pre>${SG.q[18].p}</pre><button data-c>문장 복사하기</button></details><details><summary>여러 길 비교하기 (ToT)</summary><dl><dt>진로 인터뷰를 받은 같은 대화에 이어서</dt></dl><pre>${SG.q[18].t}</pre><button data-c>문장 복사하기</button></details><details><summary>의견이 팽팽할 때, 토론시키기 (ToT)</summary><dl><dt>상황과 사람만 바꿔서 써 보세요</dt></dl><pre>${SG.q[18].b}</pre><button data-c>문장 복사하기</button></details><details><summary>가고 싶은 곳에서 거꾸로 계획하기</summary>${back(SG.q[18])}</details><details><summary>내 도면으로 연습하기</summary><dl><dt>내가 그린 도면 사진을 넣고</dt></dl><pre>${SG.q[18].d}</pre><button data-c>문장 복사하기</button></details>${gem}
+      <h3>제미나이에게 물어보기</h3><details><summary>AI에게 진로 인터뷰 받기</summary><pre>${SG.q[18].p}</pre><button data-c>문장 복사하기</button></details><details><summary>여러 길 비교하기 (ToT)</summary><dl><dt>진로 인터뷰를 받은 같은 대화에 이어서</dt></dl><pre>${SG.q[18].t}</pre><button data-c>문장 복사하기</button></details><details><summary>부모님이 내 진로를 반대할 때 (ToT)</summary><dl><dt>괄호 안을 내 이야기로 바꿔서</dt></dl><pre>${SG.q[18].f}</pre><button data-c>문장 복사하기</button><dl><dt>알아 두기</dt><dd>AI가 말한 부모님 마음은 짐작이에요. 진짜 마음은 직접 여쭤보세요.</dd></dl></details><details><summary>의견이 팽팽할 때, 토론시키기 (ToT)</summary><dl><dt>상황과 사람만 바꿔서 써 보세요</dt></dl><pre>${SG.q[18].b}</pre><button data-c>문장 복사하기</button></details><details><summary>가고 싶은 곳에서 거꾸로 계획하기</summary>${back(SG.q[18])}</details><details><summary>내 도면으로 연습하기</summary><dl><dt>내가 그린 도면 사진을 넣고</dt></dl><pre>${SG.q[18].d}</pre><button data-c>문장 복사하기</button></details>${gem}
       <h3>자소서와 면접 준비</h3>${Q.jobs.map(w => `<details><summary>${w.t}</summary><dl><dt>이렇게 물어보세요</dt></dl><pre>${w.p}</pre><button data-c>문장 복사하기</button><dl><dt>알아 두기</dt><dd>${w.k}</dd></dl></details>`).join('')}
       <h3>선배들이 간 길</h3>
       ${Q.ways.map((w, i) => `<details><summary><b>${i + 1}</b>${w.t}</summary><dl><dt>선배들이 간 곳</dt><dd>${w.w}</dd><dt>알아 두기</dt><dd>${w.k}</dd><dt>제미나이 노트북에 넣을 자료</dt><dd>${w.f}</dd><dt>이렇게 물어보세요</dt></dl><pre>${w.p}</pre><button data-c="${i}">문장 복사하기</button></details>`).join('')}
@@ -79,9 +79,9 @@ function mountStudent(root, bus, base = '') {
   // 진로 인터뷰 실습
   function careerS(Q) {
     m.innerHTML = `<section class="gift"><h2>${Q.title}</h2><p>AI에게 인터뷰를 받아 봐요.</p><h3>1. 인터뷰 받기</h3><pre>${Q.p}</pre><button data-c>문장 복사하기</button>${gem}
-      <p>붙여 넣고 보내면 AI가 하나씩 물어봐요. "몰라요"라고 해도 괜찮아요.</p><p class="chk">이름, 연락처, 성적, 집안 이야기는 <b>쓰지 마세요.</b> AI의 추천은 참고만 하고, 정하는 건 내가 해요.</p>
+      <p>붙여 넣고 보내면 AI가 하나씩 물어봐요. "몰라요"라고 해도 괜찮아요.</p><p class="chk">이름, 연락처, 성적, 자세한 집안 사정은 <b>쓰지 마세요.</b> AI의 추천은 참고만 하고, 정하는 건 내가 해요.</p>
       <h3>2. 여러 길 비교하기 (ToT)</h3><p>길이 여러 개 나와서 못 고르겠으면, 같은 대화에 이어서 보내 보세요.</p><pre>${Q.t}</pre><button data-c>문장 복사하기</button>
-      <h3>3. 토론시키기 (ToT)</h3><p>의견이 팽팽할 때 써 보세요. 상황과 사람만 바꾸면 돼요.</p><pre>${Q.b}</pre><button data-c>문장 복사하기</button>
+      <h3>3. 부모님이 반대할 때 (ToT)</h3><p>괄호 안을 내 이야기로 바꿔 보세요. AI가 말한 부모님 마음은 짐작이에요. 진짜 마음은 직접 여쭤보세요.</p><pre>${Q.f}</pre><button data-c>문장 복사하기</button>
       <h3>4. 거꾸로 계획하기</h3><p>가고 싶은 곳이 생기면 같은 대화에 이어서 물어보세요.</p>${back(Q)}<p class="sm">AI가 말한 날짜와 자격은 틀릴 수 있어요. 꼭 원래 공고에서 확인하세요.</p></section>`;
     copies(); goal();
   }
