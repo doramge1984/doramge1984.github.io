@@ -276,7 +276,15 @@ function mountDeck(root, bus, base = '../') {
   }
   const shut = () => { jump.hidden = true; spin = 0; jump.innerHTML = ''; };
   const to = n => { shut(); i = n; step = 0; enter(); };
-  let sure = 0;
+  // 새 강의: 한 번 물어보고, 지운 뒤에는 지웠다고 크게 알려 줍니다.
+  function askNew() {
+    jump.innerHTML = `<div class="ask"><h1>처음부터 새로 시작할까요?</h1><p>지금까지 받은 답과 당첨 기록이 0이 되고, 학생들은 닉네임을 다시 적어요.</p><div><button data-y="1">지우고 새로 시작</button><button data-k="z">취소</button></div></div>`; jump.hidden = false;
+  }
+  function renew() {
+    round = 'S' + Date.now(); if (!bus.demo) SG.set('round', round); else bus.fake = null;
+    closedList = {}; hide.clear(); veil.clear(); won = []; clkAt = -1; clearInterval(run); run = 0; i = 0; step = 0; enter();
+    jump.innerHTML = `<div class="ask"><h1>새 강의가 시작됐어요</h1><p>답 0개, 당첨 0명이에요. 이제 학생들이 들어오면 돼요.</p><div><button data-k="z">확인</button></div></div>`; jump.hidden = false;
+  }
   root.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (e.target.closest('a')) return;
@@ -284,6 +292,7 @@ function mountDeck(root, bus, base = '../') {
     if (b && b.classList.contains('pick')) return pick();
     if (b && b.dataset.w) return openNames(+b.dataset.w);
     if (b && b.dataset.v) { veil.add(b.dataset.v); tally(); return openNames(+b.dataset.w2); }
+    if (b && b.dataset.y) return renew();
     if (e.target.closest('.jump')) { if (b && b.dataset.k === 'z') shut(); return; }
     if (!b) { if (e.target.closest('.stage')) go(1); return; }
     if (b.classList.contains('clk')) { clearInterval(run); if (run) { run = 0; return; } run = setInterval(() => { left--; root.querySelectorAll('.clk').forEach(x => { x.textContent = left > 0 ? mmss() : '마무리!'; }); if (left <= 0) { clearInterval(run); run = 0; } }, 1000); return; }
@@ -291,9 +300,9 @@ function mountDeck(root, bus, base = '../') {
     if (b.dataset.h) { hide.add(b.dataset.h); return tally(); }
     const k = b.dataset.k; if (k === 'x') go(1); if (k === 'p') go(-1); if (k === 'n') notes(); if (k === 'g') { jump.hidden ? openJump() : shut(); }
     if (k === 'f') { try { document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen(); } catch (x) {} }
-    if (k === 'r') { if (!sure) { sure = 1; b.textContent = '한 번 더 누르면 처음부터'; setTimeout(() => { sure = 0; b.textContent = '새 강의'; }, 3000); return; } sure = 0; b.textContent = '새 강의'; round = 'S' + Date.now(); if (!bus.demo) SG.set('round', round); closedList = {}; hide.clear(); veil.clear(); won = []; clkAt = -1; clearInterval(run); run = 0; i = 0; step = 0; enter(); }
+    if (k === 'r') askNew();
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !jump.hidden) return shut(); if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey) return; const k = e.key; if (/^[0-9]$/.test(k)) { e.preventDefault(); return openJump(k); } if (['ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(1); } if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); go(-1); } if (k === 'n' || k === 'N' || k === 'ㅜ') notes(); if (k === 'f' || k === 'F' || k === 'ㄹ') $('[data-k=f]').click(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !jump.hidden) return shut(); if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey) return; const k = e.key; if (!jump.hidden && jump.querySelector('.ask')) { if (['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'n', 'f'].includes(k)) { e.preventDefault(); shut(); } return; } if (/^[0-9]$/.test(k)) { e.preventDefault(); return openJump(k); } if (['ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(1); } if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); go(-1); } if (k === 'n' || k === 'N' || k === 'ㅜ') notes(); if (k === 'f' || k === 'F' || k === 'ㄹ') $('[data-k=f]').click(); });
   // 새로고침해도 보던 장으로 돌아옵니다(2시간 안).
   const pos = SG.get(bus.demo ? 'pos-demo' : 'pos', null); if (pos && Date.now() - pos.at < 72e5 && SLIDES[pos.i]) i = pos.i;
   enter();

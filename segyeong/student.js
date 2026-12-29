@@ -4,7 +4,8 @@ function mountStudent(root, bus, base = '') {
   let round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
   let dev = SG.get('dev', null); if (!dev) { dev = Math.random().toString(36).slice(2, 10); SG.set('dev', dev); }
   if (bus.demo) dev = 'me';
-  let nick = bus.demo ? '' : SG.get('nick', '');
+  let nick = bus.demo ? '' : SG.get('nick', ''), nickR = bus.demo ? '' : SG.get('nickR', '');
+  const when = r => +String(r || '').slice(1) || 0;
   const mine = bus.demo ? {} : SG.get('mine', {});
   const key = () => round + '_' + cur;
   root.classList.add('stu');
@@ -49,7 +50,7 @@ function mountStudent(root, bus, base = '') {
   const mark = i => result && result.a != null ? (i === result.a ? 'right' : 'wrong') : '';
   function join() {
     m.innerHTML = `<section class="join"><h2>닉네임을 적고 들어오세요</h2><p>앞 화면에 내 답과 함께 보여요. 이름 대신 별명도 좋아요.</p><form><input id="sgNick" maxlength="10" placeholder="예: 바닥난방" autocomplete="off" aria-label="닉네임"><button>입장하기</button></form></section>`;
-    m.querySelector('form').onsubmit = e => { e.preventDefault(); const v = m.querySelector('input').value.trim(); if (!v) return m.querySelector('input').focus(); nick = v; if (!bus.demo) SG.set('nick', nick); draw(true); };
+    m.querySelector('form').onsubmit = e => { e.preventDefault(); const v = m.querySelector('input').value.trim(); if (!v) return m.querySelector('input').focus(); nick = v; nickR = round || ''; if (!bus.demo) { SG.set('nick', nick); SG.set('nickR', nickR); } draw(true); };
   }
   function giftS() {
     const Q = SG.q[17]; root.classList.add('play');
@@ -132,6 +133,8 @@ function mountStudent(root, bus, base = '') {
       const c = (await bus.ctl())[0]; err = 0;
       const fresh = c && Date.now() - new Date(c.at) < 3 * 3600e3;
       round = fresh ? c.r : null; cur = fresh ? c.q : null; state = fresh && c.q ? c.s : 'wait';
+      // 선생님이 새 강의를 시작하면 닉네임을 다시 받습니다.
+      if (nick && round && round !== nickR) { if (nickR && when(round) > when(nickR)) nick = ''; if (!nickR || !nick) { nickR = round; if (!bus.demo) { SG.set('nick', nick); SG.set('nickR', nickR); } } }
       result = state === 'closed' ? { a: c.a, t: c.t, w: c.w === dev } : null;
     } catch (e) { err++; }
     draw();
