@@ -28,6 +28,7 @@ function mountStudent(root, bus, base = '') {
     const a = mine[key()], open = state === 'open';
     if (Q.type === 'make') return make(Q, a);
     if (Q.type === 'plan') return planS(Q);
+    if (Q.type === 'tap') return tapS(Q, a, open);
     if (Q.type === 'career') return careerS(Q);
     let h = `<section class="q ${open ? 'open' : 'closed'}"><p class="st">${open ? (a != null ? '보냈어요. 마감 전까지 바꿀 수 있어요' : Q.type === 'text' ? '지금 적어 주세요' : '지금 골라 주세요') : '마감했어요'}</p><h2>${Q.title}</h2>`;
     if (!open && result && result.w) h += `<p class="luck">당첨!<small>${SG.esc(nick)}님, 이 화면을 보여 주세요</small></p>`;
@@ -84,6 +85,37 @@ function mountStudent(root, bus, base = '') {
       <h3>3. 부모님이 반대할 때 (ToT)</h3><p>괄호 안을 내 이야기로 바꿔 보세요. AI가 말한 부모님 마음은 짐작이에요. 진짜 마음은 직접 여쭤보세요.</p><pre>${Q.f}</pre><button data-c>문장 복사하기</button>
       <h3>4. 거꾸로 계획하기</h3><p>가고 싶은 곳이 생기면 같은 대화에 이어서 물어보세요.</p>${back(Q)}<p class="sm">AI가 말한 날짜와 자격은 틀릴 수 있어요. 꼭 원래 공고에서 확인하세요.</p></section>`;
     copies(); goal();
+  }
+  // 틀린 곳 찾기: AI가 만든 집 그림에서 도면과 다른 곳을 누릅니다.
+  let tapK = '', tapP = [], tapZ = false;
+  function tapS(Q, a, open) {
+    if (tapK !== key()) { tapK = key(); tapP = (a || []).slice(); tapZ = false; }
+    m.innerHTML = `<section class="tap ${open ? 'open' : 'closed'}"><p class="st">${!open ? '마감했어요' : a ? '보냈어요. 마감 전까지 바꿀 수 있어요' : '지금 찾아 주세요'}</p><h2>${Q.title}</h2><p>${open ? `도면을 보고, <b>AI가 만든 집에서 다른 곳</b>을 누르세요. ${Q.max}곳까지 돼요.` : '앞 화면에서 같이 확인해요.'}</p>
+      <div class="cap"><b>우리가 준 도면</b><button class="zm" type="button"></button></div><div class="bx"><div><img src="${base}img/plan.jpg" alt="우리가 준 평면도"></div></div>
+      <div class="cap"><b>AI가 만든 집</b><span>${open ? '여기를 누르세요' : ''}</span></div><div class="bx hs"><div><img src="${base}img/apt3d.jpg" alt="AI가 만든 3D 집"></div></div>
+      ${open ? '<button class="snd" type="button"></button>' : ''}<p class="e" role="status"></p></section>`;
+    const bx = [...m.querySelectorAll('.bx')], hs = bx[1].firstElementChild, z = m.querySelector('.zm'), snd = m.querySelector('.snd');
+    const pins = () => {
+      hs.querySelectorAll('i').forEach(x => x.remove());
+      tapP.forEach((p, k) => { const x = document.createElement('i'); x.textContent = k + 1; x.style.left = p[0] + '%'; x.style.top = p[1] + '%'; hs.append(x); });
+      if (snd) { snd.disabled = !tapP.length; snd.textContent = tapP.length ? `${tapP.length}곳 보내기` : '다른 곳을 눌러 보세요'; }
+    };
+    const zoom = () => { bx.forEach(b => b.classList.toggle('z', tapZ)); z.textContent = tapZ ? '작게 보기' : '크게 보기'; };
+    // 크게 봤을 때 한쪽을 밀면 다른 쪽도 같은 자리로 따라옵니다.
+    let lead = null, off = 0;
+    bx.forEach((b, k) => b.addEventListener('scroll', () => { const o = bx[1 - k]; if (lead && lead !== b) return; lead = b; clearTimeout(off); off = setTimeout(() => { lead = null; }, 120); o.scrollLeft = b.scrollLeft; o.scrollTop = b.scrollTop / Math.max(1, b.scrollHeight - b.clientHeight) * (o.scrollHeight - o.clientHeight); }, { passive: true }));
+    z.onclick = () => { tapZ = !tapZ; zoom(); };
+    if (open) {
+      hs.onclick = ev => {
+        const c = hs.getBoundingClientRect(), x = (ev.clientX - c.left) / c.width * 100, y = (ev.clientY - c.top) / c.height * 100, e = m.querySelector('.e');
+        const near = tapP.findIndex(p => Math.hypot((p[0] - x) / 100 * c.width, (p[1] - y) / 100 * c.height) < 22);
+        e.textContent = '';
+        if (near >= 0) tapP.splice(near, 1); else if (tapP.length >= Q.max) e.textContent = `${Q.max}곳을 다 골랐어요. 번호를 누르면 지워져요.`; else tapP.push([+x.toFixed(1), +y.toFixed(1)]);
+        pins();
+      };
+      snd.onclick = () => { if (tapP.length) send(tapP.slice(), snd); };
+    }
+    pins(); zoom();
   }
   // 도면 실습: 도면 저장 → 문장 복사 → 제미나이
   function planS(Q) {
