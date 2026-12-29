@@ -219,3 +219,4 @@
 @keyframes bling{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,212,59,.95)}50%{transform:scale(1.05);box-shadow:0 0 calc(34*var(--u)) calc(12*var(--u)) rgba(255,212,59,.95)}}@keyframes shine{to{left:130%}}
 @media(prefers-reduced-motion:reduce){.deck .ai2 footer a.yel,.deck .ai2 footer a.yel::after{animation:none}}
 .deck .finB.finP>img{-webkit-mask-image:none;mask-image:none;opacity:.5}.deck .finB.finP.lit>img{opacity:1}
+.deck .slide[data-t=frames]{background:var(--ink)}.deck .slide .frames h2{color:#fff}.deck .frames h2 em{font-style:normal;color:var(--mark)}.deck .slide .frames h2 u{color:var(--ink)}.deck .frames figure{color:var(--ink);border-color:#fff}.deck .frames figure.on{border-color:var(--mark)}
