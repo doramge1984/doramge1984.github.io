@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>도면대로 지은 3D 집</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#dfe6ee;font-family:Pretendard,"Noto Sans KR",sans-serif;color:#10243f}
+canvas{display:block;touch-action:none;outline:none}
+.top{position:fixed;left:24px;top:20px;background:#fffffff0;padding:14px 20px;max-width:min(440px,calc(100vw - 48px))}
+.top h1{margin:0;font-size:24px;line-height:1.35}.top p{margin:4px 0 0;font-size:16px;line-height:1.5;color:#40536d}
+.bar{position:fixed;left:24px;right:24px;bottom:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-weight:700;font-size:18px;border:0;background:#fff;color:#10243f;padding:13px 18px;cursor:pointer}
+button:hover{background:#e4eaf3}button:focus-visible{outline:4px solid #ffd43b}button.go{background:#164a9c;color:#fff}button.go:hover{background:#0f3a7e}
+.pad{position:fixed;right:24px;bottom:96px;display:none;grid-template-columns:repeat(3,58px);gap:6px}.pad button{padding:0;height:58px;font-size:24px;user-select:none;-webkit-user-select:none;touch-action:none}
+.in .pad.t{display:grid}.room{display:none}.in .room{display:block}.in .out,.over .inn{display:none}
+.lab{position:fixed;left:0;top:0;font-weight:700;font-size:16px;background:#10243fe0;color:#fff;padding:4px 10px;pointer-events:none;white-space:nowrap}.in .lab{display:none}
+@media(max-width:640px){.top h1{font-size:19px}.top p{font-size:14px}button{font-size:15px;padding:11px 13px}.lab{font-size:12px;padding:2px 6px}}
+</style></head><body class="over">
+<div class="top"><h1 id="ti">도면대로 지은 3D 집</h1><p id="su">벽, 문, 창문을 도면 치수 그대로 세웠어요. 끌어서 돌려 보세요.</p></div>
+<div class="bar"><button class="go out" id="enter">집 안으로 들어가기</button><button class="go inn" id="over">위에서 보기</button><button class="inn" data-r="living">거실</button><button class="inn" data-r="kitchen">주방</button><button class="inn" data-r="bed3">침실 3</button><button class="inn" data-r="main">안방</button><button class="inn" data-r="balcony">발코니</button></div>
+<div class="pad"><i></i><button data-k="w" aria-label="앞으로">▲</button><i></i><button data-k="a" aria-label="왼쪽으로">◀</button><button data-k="s" aria-label="뒤로">▼</button><button data-k="d" aria-label="오른쪽으로">▶</button></div>
+<script type="module">
+import * as T from './three.min.js';
+// 도면 단위는 mm, 화면은 m. 도면의 가로 = x, 세로 = z(아래가 남쪽)
+const M = .001, H = 2.4, E = 200, I = 120, sc = new T.Scene(), $ = q => document.querySelector(q), body = document.body;
+sc.background = new T.Color('#dfe6ee');
+const rn = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rn.shadowMap.enabled = true; rn.shadowMap.type = T.PCFSoftShadowMap; rn.toneMapping = T.ACESFilmicToneMapping; rn.toneMappingExposure = 1.12; body.prepend(rn.domElement); rn.domElement.tabIndex = 0;
+const cam = new T.PerspectiveCamera(45, 1, .05, 80);
+const mat = (c, r = .85, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, ...o });
+// 나무 바닥과 타일은 그림으로 그려서 붙입니다.
+const tex = (w, h, f, rx, ry) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const woodT = (rx, ry) => tex(1024, 512, (g, w, h) => { const n = 6, ph = h / n; for (let i = 0; i < n; i++) { const off = rnd() * 500; for (let j = -1; j < 3; j++) { const l = 54 + rnd() * 9; g.fillStyle = `hsl(30 40% ${l}%)`; g.fillRect(off + j * 512, i * ph, 512, ph); g.strokeStyle = `hsl(28 34% ${l - 7}% / .45)`; for (let k = 0; k < 5; k++) { const y = i * ph + rnd() * ph; g.beginPath(); g.moveTo(off + j * 512, y); g.bezierCurveTo(off + j * 512 + 170, y + rnd() * 8 - 4, off + j * 512 + 340, y + rnd() * 8 - 4, off + j * 512 + 512, y); g.stroke(); } g.fillStyle = '#6b4a2b88'; g.fillRect(off + j * 512, i * ph, 2, ph); } g.fillStyle = '#6b4a2b88'; g.fillRect(0, i * ph, w, 2); } }, rx, ry);
+const tileT = (c, rx, ry) => tex(128, 128, (g, w) => { g.fillStyle = c; g.fillRect(0, 0, w, w); g.strokeStyle = '#9aa7b4'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); }, rx, ry);
+const BASE = mat('#ffffff', .6), W = mat('#fbf8f2', .95), CAP = mat('#39424e', .9), WH = mat('#fbfbf8', .35), OAK = mat('#b98a5a', .6), DARK = mat('#2b333d', .5), GREY = mat('#c9c4ba', .95), LINEN = mat('#ece5d8', 1), BLUE = mat('#5a7698', .95), STEEL = mat('#b9c0c6', .3, { metalness: .6 }), FR = mat('#ffffff', .5), GL = new T.MeshStandardMaterial({ color: '#cfe4ee', roughness: .05, transparent: true, opacity: .22, depthWrite: false });
+const solid = [];
+// 상자 하나: 도면 좌표(mm)로 왼쪽 위 x, z와 크기, 바닥에서 높이 y0~y1
+function box(x, z, w, d, y0, y1, m, p = sc, sh = true) { const g = new T.Mesh(new T.BoxGeometry(w * M, y1 - y0, d * M), m); g.position.set((x + w / 2) * M, (y0 + y1) / 2, (z + d / 2) * M); g.castShadow = sh && !m.transparent; g.receiveShadow = true; p.add(g); return g; }
+const capG = new T.Group(); sc.add(capG);
+// 벽: 시작점, 끝점, 두께, 뚫린 곳 [시작, 끝, 창틀 아래 높이, 위 높이, 종류]
+function wall(x1, z1, x2, z2, t, ops = []) {
+  const h = z1 === z2, p0 = h ? x1 : z1, p1 = h ? x2 : z2;
+  const put = (a, b, y0, y1, m) => { if (y1 - y0 < .01) return; h ? box(a, z1 - t / 2, b - a, t, y0, y1, m) : box(x1 - t / 2, a, t, b - a, y0, y1, m); };
+  const skirt = (a, b) => h ? box(a, z1 - t / 2 - 9, b - a, t + 18, 0, .07, BASE, sc, false) : box(x1 - t / 2 - 9, a, t + 18, b - a, 0, .07, BASE, sc, false);
+  const block = (a, b) => solid.push(h ? [a, z1 - t / 2, b, z1 + t / 2] : [x1 - t / 2, a, x1 + t / 2, b]);
+  let p = p0 - t / 2; const all = [...ops].sort((a, b) => a[0] - b[0]);
+  for (const [a, b, s, u, k] of all) {
+    put(p, a, 0, H, W); skirt(p, a); block(p, a); put(a, b, 0, s, W); put(a, b, u, H, W);
+    if (k === 'win') { block(a, b); frame(a, b, s, u, h ? z1 : x1, h); }
+    if (k === 'slide') { frame(a, (a + b) / 2, .02, u, (h ? z1 : x1) - 25, h); frame(a + 60, (a + b) / 2 + 60, .02, u, (h ? z1 : x1) + 25, h); block(a, (a + b) / 2 + 60); }
+    p = b;
+  }
+  put(p, p1 + t / 2, 0, H, W); skirt(p, p1 + t / 2); block(p, p1 + t / 2);
+  // 위에서 볼 때 벽 윗면을 어둡게
+  const c = h ? box(p0 - t / 2, z1 - t / 2, p1 - p0 + t, t, H, H + .012, CAP, capG, false) : box(x1 - t / 2, p0 - t / 2, t, p1 - p0 + t, H, H + .012, CAP, capG, false);
+}
+function frame(a, b, s, u, q, h) { const f = 45, mid = (a + b) / 2; const bar = (m, n, y0, y1) => h ? box(m, q - 25, n - m, 50, y0, y1, FR) : box(q - 25, m, 50, n - m, y0, y1, FR);
+  bar(a, b, s, s + .045); bar(a, b, u - .045, u); bar(a, a + f, s, u); bar(b - f, b, s, u); if (b - a > 1200) bar(mid - f / 2, mid + f / 2, s, u); h ? box(a, q - 5, b - a, 10, s, u, GL, sc, false) : box(q - 5, a, 10, b - a, s, u, GL, sc, false); }
+const win = (a, b, s = .9, u = 2.1) => [a, b, s, u, 'win'], dr = (a, b, u = 2.1) => [a, b, 0, u, 'door'];
+// 바깥벽
+wall(0, 0, 12900, 0, E, [dr(300, 1200), win(4400, 5100, 1.2), win(6600, 8400, 1.1)]);
+wall(0, 0, 0, 8000, E); wall(12900, 0, 12900, 8000, E);
+wall(0, 8000, 12900, 8000, E, [win(300, 2500, .95), win(2900, 5200, .95), win(5700, 9300, .95), win(9900, 12600, .95)]);
+wall(0, 6700, 12900, 6700, E, [win(450, 2250), win(3150, 4950), [5850, 9150, 0, 2.15, 'slide'], win(10200, 12300)]);
+// 안쪽 벽
+wall(0, 2400, 5400, 2400, I, [dr(300, 1200), dr(2200, 3000), dr(3300, 4000)]);
+wall(1500, 0, 1500, 2400, I); wall(3200, 0, 3200, 2400, I); wall(4100, 0, 4100, 2400, I);
+wall(5400, 0, 5400, 2400, I, [dr(1400, 2200)]);
+wall(0, 3500, 5400, 3500, I, [dr(1600, 2500), dr(4300, 5200)]);
+wall(2700, 3500, 2700, 6700, I); wall(5400, 3500, 5400, 6700, I);
+wall(9600, 0, 9600, 6700, I, [dr(3700, 4600)]);
+wall(9600, 1700, 12900, 1700, I, [dr(11500, 12300)]);
+wall(9600, 3500, 12900, 3500, I, [dr(11500, 12400)]);
+solid.push([300, -200, 1200, -60]); // 현관문 밖으로는 못 나갑니다.
+// 문짝: 도면에 그려진 방향으로 활짝 열어 둡니다. (경첩, 열린 끝)
+function door(hx, hz, ox, oz, m = OAK) { const h = hz === oz, a = Math.min(h ? hx : hz, h ? ox : oz), L = Math.abs(h ? ox - hx : oz - hz); const g = h ? box(a, hz - 20, L, 40, .01, 2.08, m) : box(hx - 20, a, 40, L, .01, 2.08, m);
+  const kx = h ? (ox > hx ? ox - 80 : ox + 80) : hx, kz = h ? hz : (oz > hz ? oz - 80 : oz + 80); const k = new T.Mesh(new T.BoxGeometry(h ? .1 : .12, .025, h ? .12 : .1), STEEL); k.position.set(kx * M, 1, kz * M); sc.add(k); }
+door(300, 0, 300, -900, DARK); door(3000, 2400, 3000, 1600); door(4000, 2400, 4000, 3100); door(5400, 1400, 4600, 1400); door(1600, 3500, 1600, 4400); door(5200, 3500, 5200, 4400); door(9600, 4600, 10500, 4600); door(11500, 1700, 11500, 900);
+// 바닥
+const fl = (x, z, w, d, m, y = 0) => { const g = new T.Mesh(new T.PlaneGeometry(w * M, d * M), m); g.rotation.x = -Math.PI / 2; g.position.set((x + w / 2) * M, y, (z + d / 2) * M); g.receiveShadow = true; sc.add(g); };
+fl(0, 0, 12900, 6700, new T.MeshStandardMaterial({ map: woodT(5, 5), roughness: .55 }));
+const tl = (x, z, w, d, c) => fl(x, z, w, d, new T.MeshStandardMaterial({ map: tileT(c, w / 300, d / 300), roughness: .4 }), .004);
+tl(0, 0, 1500, 2400, '#c8c3ba'); tl(1500, 0, 1700, 2400, '#dfe5e8'); tl(9600, 0, 3300, 1700, '#dfe5e8'); tl(4100, 0, 1300, 2400, '#d8d5cd'); tl(0, 6700, 12900, 1300, '#cfc9be');
+box(-100, -100, 13100, 8200, -.18, -.005, mat('#b8b2a8')); { const g = new T.Mesh(new T.CircleGeometry(40, 48), mat('#cdd6dd', 1)); g.rotation.x = -Math.PI / 2; g.position.set(6.45, -.19, 4); g.receiveShadow = true; sc.add(g); }
+// 천장: 집 안에 있을 때만 보입니다. 햇빛은 창문으로만 들어옵니다.
+const ceil = box(-100, -100, 13100, 8200, H + .013, H + .1, mat('#ffffff', 1, { emissive: '#fff8ee', emissiveIntensity: .28 })); ceil.visible = false;
+// 가구: 도면에 그려진 자리와 크기 그대로
+const legs = (x, z, w, d, y, m) => [[x + 40, z + 40], [x + w - 80, z + 40], [x + 40, z + d - 80], [x + w - 80, z + d - 80]].forEach(p => box(p[0], p[1], 40, 40, 0, y, m));
+const put = (x, z, w, d) => solid.push([x, z, x + w, z + d]);
+box(5500, 120, 4000, 580, .08, .84, WH); box(5500, 120, 4000, 600, .84, .88, mat('#e9e6df', .3)); for (let i = 1; i < 6; i++) box(5500 + i * 667, 700, 8, 4, .1, .82, GREY); box(6900, 200, 900, 440, .881, .888, STEEL); box(7320, 215, 40, 40, .88, 1.12, STEEL); box(7320, 215, 40, 170, 1.1, 1.13, STEEL); box(8500, 170, 600, 520, .881, .892, DARK); put(5500, 120, 4000, 600);
+for (const x of [8650, 8950]) for (const z of [300, 560]) { const c = new T.Mesh(new T.TorusGeometry(.085, .006, 8, 32), STEEL); c.rotation.x = Math.PI / 2; c.position.set(x * M, .896, z * M); sc.add(c); }
+box(6500, 1750, 2000, 900, .71, .75, OAK); legs(6500, 1750, 2000, 900, .71, OAK); put(6500, 1750, 2000, 900);
+for (const x of [6750, 7600]) for (const [z, bz] of [[1400, 1400], [2700, 2960]]) { box(x, z, 600, 300, .42, .47, LINEN); legs(x, z, 600, 300, .42, OAK); box(x, bz, 600, 40, .47, .86, OAK); put(x, z, 600, 300); }
+box(5520, 4000, 850, 2300, .1, .4, BLUE); box(5520, 4000, 220, 2300, .4, .82, BLUE); box(5520, 4000, 850, 180, .4, .6, BLUE); box(5520, 6120, 850, 180, .4, .6, BLUE); box(5750, 4190, 600, 950, .4, .5, mat('#6b87a8', 1)); box(5750, 5155, 600, 950, .4, .5, mat('#6b87a8', 1)); put(5520, 4000, 850, 2300);
+box(6900, 4650, 650, 1100, .34, .38, OAK); legs(6900, 4650, 650, 1100, .34, DARK); put(6900, 4650, 650, 1100); fl(6500, 4150, 1700, 2100, mat('#d9cfbd', 1), .006);
+box(9150, 4700, 330, 1700, .05, .45, OAK); box(9480, 4850, 30, 1400, .75, 1.55, DARK); put(9150, 4700, 330, 1700);
+const bed = (x, z, w, d, c, n) => { box(x, z, w, d, .05, .28, OAK); box(x + 20, z + 20, w - 40, d - 40, .28, .48, LINEN); box(x + 10, z + d * .33, w - 20, d * .66, .46, .54, c); const pw = (w - 160) / n; for (let i = 0; i < n; i++) box(x + 60 + i * (pw + 40), z + 90, pw, 360, .48, .6, WH); box(x, z - 5, w, 50, .05, .95, OAK); put(x, z, w, d); };
+bed(200, 4650, 1050, 1900, mat('#8aa58d', 1), 1); bed(3900, 4640, 1000, 1900, mat('#d3a67a', 1), 1); bed(11050, 4300, 1720, 2100, mat('#7a8da6', 1), 2);
+const tub = (x, z, w, d) => { box(x, z, w, d, 0, .12, WH); box(x, z, 70, d, .12, .56, WH); box(x + w - 70, z, 70, d, .12, .56, WH); box(x, z, w, 70, .12, .56, WH); box(x, z + d - 70, w, 70, .12, .56, WH); fl(x + 70, z + 70, w - 140, d - 140, mat('#bfe0ea', .1), .42); put(x, z, w, d); };
+const wc = (x, z, w, d) => { box(x + 20, z, w - 40, 170, .1, .78, WH); const c = new T.Mesh(new T.CylinderGeometry(.19, .14, .4, 28), WH); c.scale.z = 1.2; c.position.set((x + w / 2) * M, .2, (z + d * .63) * M); c.castShadow = true; sc.add(c); put(x, z, w, d); };
+const basin = (x, z, w, d) => { box(x, z, w, d, .1, .8, OAK); box(x, z, w, d, .8, .86, WH); box(x + 60, z + 90, w - 120, d - 160, .861, .866, mat('#d5e2e8', .1)); box(x + 20, z - 15, w - 40, 15, 1.15, 1.95, mat('#dce8ee', .05, { metalness: .4 })); put(x, z, w, d); };
+tub(1600, 150, 700, 1500); wc(2400, 130, 400, 620); basin(2820, 130, 300, 500);
+// 욕실 2는 도면에 사각형으로 그려진 샤워 자리
+box(9720, 150, 900, 1450, 0, .05, WH); box(10610, 150, 12, 1450, .05, 2, GL, sc, false); box(9760, 200, 40, 40, 1, 2.1, STEEL); put(9720, 150, 900, 1450); wc(10800, 130, 420, 600); basin(12200, 150, 580, 500);
+const rack = (x, z, w, d) => { box(x, z, w, d, 0, .08, OAK); box(x, z, w, d, 2.1, 2.15, OAK); box(x, z, 30, d, .08, 2.1, OAK); box(x + w - 30, z, 30, d, .08, 2.1, OAK); box(x + 30, z + d / 2 - 12, w - 60, 24, 1.88, 1.9, STEEL); const cs = ['#5a7698', '#d8cfc0', '#8aa58d', '#2b333d', '#c98f6a', '#f2efe8']; for (let i = 0; i < 16; i++) box(x + 80 + i * (w - 200) / 16, z + 60, 46, d - 120, 1.86 - .75 - rnd() * .25, 1.86, mat(cs[i * 5 % 6], 1)); put(x, z, w, d); };
+rack(9720, 1820, 1500, 500); rack(9720, 2900, 1500, 500);
+box(1090, 900, 340, 1400, 0, 1.05, OAK); put(1090, 900, 340, 1400); // 신발장
+box(4200, 650, 700, 650, 0, .85, WH); { const c = new T.Mesh(new T.CircleGeometry(.2, 32), DARK); c.position.set(4.55, .45, 1.301); sc.add(c); } put(4200, 650, 700, 650); // 세탁기
+for (let i = 0; i < 5; i++) { box(3270, 150, 350, 1100, .1 + i * .42, .13 + i * .42, OAK); for (let j = 0; j < 4; j++) box(3310 + (j % 2) * 20, 200 + j * 260, 240, 190, .13 + i * .42, .3 + i * .42 + rnd() * .08, mat(['#c98f6a', '#8aa58d', '#d8cfc0', '#5a7698'][(i + j) % 4], .8)); } put(3270, 150, 350, 1100);
+// 빛: 남서쪽 오후 햇빛
+const hemi = new T.HemisphereLight('#ffffff', '#d9c9b0', 1.5); sc.add(hemi); const sun = new T.DirectionalLight('#ffe8c4', 3.2); sun.position.set(-2, 11, 17); sun.target.position.set(6.45, 0, 4); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 10, bottom: -10, near: 1, far: 40 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sc.add(sun, sun.target);
+const amb = new T.AmbientLight('#fff6e8', 0); sc.add(amb); const fill = new T.DirectionalLight('#fff1dc', 0); fill.position.set(9, 3, -5); fill.target.position.set(2, 1, 1); sc.add(fill, fill.target);
+// 방 이름
+const rooms = { ent: ['현관', 700, 700, 0, 0, 1500, 2400], b1: ['욕실 1', 2350, 1950, 1500, 0, 3200, 2400], pan: ['팬트리', 3700, 1600, 3200, 0, 4100, 2400], util: ['다용도실', 4750, 300, 4100, 0, 5400, 2400], kitchen: ['주방·식당', 7500, 1000, 5400, 0, 9600, 3500], b2: ['욕실 2', 11400, 1050, 9600, 0, 12900, 1700], dress: ['드레스룸', 11900, 2600, 9600, 1700, 12900, 3500], hall: ['복도', 2900, 2950, 0, 2400, 5400, 3500], bed3: ['침실 3', 1900, 5600, 0, 3500, 2700, 6700], bed2: ['침실 2', 3350, 5600, 2700, 3500, 5400, 6700], living: ['거실', 8100, 4200, 5400, 3500, 9600, 6700], main: ['안방', 10400, 5600, 9600, 3500, 12900, 6700], balcony: ['발코니', 6450, 7350, 0, 6700, 12900, 8000] };
+for (const k in rooms) { const e = document.createElement('div'); e.className = 'lab'; e.textContent = rooms[k][0]; body.append(e); rooms[k].el = e; }
+// 시점
+let mode = 'over', yaw = 0, pitch = 0, orb = -.28, elev = 1.02, dist = 16, idle = true; const pos = new T.Vector3(.75, 1.55, .7), key = {};
+const views = { ent: [750, 700, Math.PI], living: [9150, 3560, 2.5], kitchen: [6100, 3200, -.75], bed3: [2400, 6300, .75], main: [10000, 5900, -.95], balcony: [900, 7350, -Math.PI / 2] };
+function enter(r = 'living') { mode = 'in'; body.className = 'in'; ceil.visible = true; capG.visible = false; hemi.intensity = 1.35; amb.intensity = .5; fill.intensity = .75; sun.intensity = 5.2; rn.toneMappingExposure = 1.25; cam.fov = 68; cam.updateProjectionMatrix(); const v = views[r]; pos.set(v[0] * M, 1.55, v[1] * M); yaw = v[2]; pitch = -.08; $('#su').textContent = '방향키나 W A S D로 걷고, 끌어서 둘러보세요.'; rn.domElement.focus(); }
+function over() { mode = 'over'; body.className = 'over'; ceil.visible = false; capG.visible = true; hemi.intensity = 1.5; amb.intensity = 0; fill.intensity = 0; sun.intensity = 3.2; rn.toneMappingExposure = 1.12; cam.fov = 45; cam.updateProjectionMatrix(); $('#ti').textContent = '도면대로 지은 3D 집'; $('#su').textContent = '벽, 문, 창문을 도면 치수 그대로 세웠어요. 끌어서 돌려 보세요.'; }
+$('#enter').onclick = () => enter(); $('#over').onclick = over; document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => enter(b.dataset.r));
+let dn = null; const cv = rn.domElement; cv.onpointerdown = e => { dn = [e.clientX, e.clientY]; idle = false; cv.setPointerCapture(e.pointerId); }; cv.onpointerup = cv.onpointercancel = () => dn = null;
+cv.onpointermove = e => { if (!dn) return; const dx = e.clientX - dn[0], dy = e.clientY - dn[1]; dn = [e.clientX, e.clientY]; if (mode === 'in') { yaw += dx * .004; pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * .004)); } else { orb -= dx * .005; elev = Math.max(.25, Math.min(1.5, elev + dy * .004)); } };
+cv.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'over') dist = Math.max(8, Math.min(28, dist + e.deltaY * .01)); }, { passive: false });
+const map = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd', KeyW: 'w', KeyS: 's', KeyA: 'a', KeyD: 'd' };
+onkeydown = e => { const k = map[e.code]; if (k) { key[k] = 1; e.preventDefault(); } if (e.key === 'Escape') over(); }; onkeyup = e => { const k = map[e.code]; if (k) key[k] = 0; }; onblur = () => { for (const k in key) key[k] = 0; };
+document.querySelectorAll('[data-k]').forEach(b => { b.onpointerdown = e => { e.preventDefault(); key[b.dataset.k] = 1; }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => key[b.dataset.k] = 0; });
+if (matchMedia('(pointer:coarse)').matches) $('.pad').classList.add('t');
+const hit = (x, z) => solid.some(([a, b, c, d]) => x > a * M - .2 && x < c * M + .2 && z > b * M - .2 && z < d * M + .2);
+const fit = () => { rn.setPixelRatio(Math.min(devicePixelRatio, 2)); rn.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; onresize = fit; fit();
+let last = performance.now(); const V = new T.Vector3(), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tick(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (mode === 'in') { const f = (key.w || 0) - (key.s || 0), r = (key.d || 0) - (key.a || 0), n = Math.hypot(f, r) || 1, v = 2.1 * dt / n, sx = (-Math.sin(yaw) * f + Math.cos(yaw) * r) * v, sz = (-Math.cos(yaw) * f - Math.sin(yaw) * r) * v; if (!hit(pos.x + sx, pos.z)) pos.x += sx; if (!hit(pos.x, pos.z + sz)) pos.z += sz; cam.position.copy(pos); cam.rotation.set(pitch, yaw, 0, 'YXZ'); const x = pos.x / M, z = pos.z / M, c = Object.values(rooms).find(q => x >= q[3] && x < q[5] && z >= q[4] && z < q[6]); if (c) $('#ti').textContent = c[0]; }
+  else { if (idle && !still) orb = -.28 + Math.sin(now / 6000) * .22; const D = dist * Math.max(1, 1.45 / cam.aspect); cam.position.set(6.45 + Math.sin(orb) * Math.cos(elev) * D, Math.sin(elev) * D, 4 + Math.cos(orb) * Math.cos(elev) * D); cam.lookAt(6.45, .3, 4.15); cam.updateMatrixWorld(); for (const k in rooms) { const q = rooms[k]; V.set((q[3] + q[5]) / 2 * M, 1.1, (q[4] + q[6]) / 2 * M).project(cam); q.el.style.transform = `translate(-50%,-50%) translate(${(V.x + 1) / 2 * innerWidth}px,${(1 - V.y) / 2 * innerHeight}px)`; } }
+  rn.render(sc, cam); requestAnimationFrame(tick); }
+requestAnimationFrame(tick); window.H3 = { enter, over, pos, hit };
+</script></body></html>
