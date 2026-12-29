@@ -86,17 +86,23 @@ function mountStudent(root, bus, base = '') {
   // 도면 실습: 도면 저장 → 문장 복사 → 제미나이
   function planS(Q) {
     m.innerHTML = `<section class="mk pl"><h2>${Q.title}</h2><p>2~3명이 휴대폰 한 대로 같이 해요.</p>
-      <img src="${base}img/plan_full.png" alt="방 세 개짜리 아파트 평면도"><button class="sv">1. 도면 저장하기</button><p class="sm">안 되면 도면을 길게 눌러 저장하거나 화면을 캡처하세요.</p>
-      <pre>${Q.ask}</pre><button class="cp">2. 문장 복사하기</button><a class="go" href="https://gemini.google.com/app" target="_blank" rel="noopener">3. 제미나이 열기</a>
-      <ol><li>입력창의 ＋를 누르고 <b>도면 사진</b> 올리기</li><li>복사한 문장 붙여 넣고 보내기</li><li>기다리는 동안 도면을 잘 봐 두세요</li></ol><p class="e" role="status"></p></section>`;
-    const e = m.querySelector('.e');
+      <img src="${base}img/plan_full.png" alt="방 세 개짜리 아파트 평면도"><div class="two"><button class="sv">도면 저장하기</button><button class="ci">도면 복사하기</button></div><p class="e" role="status"></p><p class="sm">둘 중 하나만 하면 돼요. 안 되면 화면을 캡처하세요.</p>
+      <pre>${Q.ask}</pre><button class="cp">문장 복사하기</button><p class="e" role="status"></p><a class="go" href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이 열기</a>
+      <ol><li><b>저장했으면</b> 입력창의 ＋를 눌러 도면 사진 올리기<br><b>복사했으면</b> 입력창을 길게 눌러 붙여넣기</li><li>여기로 돌아와 <b>문장을 복사</b>해서 붙여 넣고 보내기</li><li>기다리는 동안 도면을 잘 봐 두세요</li></ol><p class="sm">복사는 한 번에 하나만 돼요. 도면을 먼저 붙여 넣은 다음, 문장을 복사하세요.</p></section>`;
+    const [e1, e] = m.querySelectorAll('.e'), src = base + 'img/plan_full.png', ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+    // 버튼을 누르는 순간 바로 쓰도록 도면을 미리 받아 둡니다.
+    let png = fetch(src).then(x => x.ok ? x.blob() : Promise.reject()).then(x => new Blob([x], { type: 'image/png' })); png.catch(() => {});
     m.querySelector('.sv').onclick = async () => {
-      const src = base + 'img/plan_full.png';
-      try {
-        const f = new File([await (await fetch(src)).blob()], '평면도.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) return void await navigator.share({ files: [f] });
+      // 아이폰은 공유 창의 '이미지 저장', 안드로이드와 컴퓨터는 바로 내려받기
+      if (ios) try {
+        const f = new File([await png], '평면도.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { e1.textContent = "'이미지 저장'을 눌러 주세요."; return void await navigator.share({ files: [f] }); }
       } catch (x) { if (x && x.name === 'AbortError') return; }
-      const l = document.createElement('a'); l.href = src; l.download = '평면도.png'; document.body.append(l); l.click(); l.remove(); e.textContent = '저장했어요. 안 보이면 도면을 길게 눌러 저장하세요.';
+      const l = document.createElement('a'); l.href = src; l.download = '평면도.png'; document.body.append(l); l.click(); l.remove(); e1.textContent = '저장을 시작했어요. 갤러리나 다운로드 폴더에 있어요. 안 보이면 도면을 길게 눌러 저장하세요.';
+    };
+    m.querySelector('.ci').onclick = async () => {
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); e1.textContent = '도면을 복사했어요. 제미나이 입력창을 길게 눌러 붙여 넣으세요.'; }
+      catch (x) { e1.textContent = '이 휴대폰에서는 복사가 안 돼요. 도면 저장하기를 눌러 주세요.'; }
     };
     m.querySelector('.cp').onclick = async () => {
       try { await navigator.clipboard.writeText(Q.ask); e.textContent = '복사했어요. 제미나이에 붙여 넣으세요.'; }
