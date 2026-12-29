@@ -218,3 +218,4 @@
 .deck .ai2 footer a.yel{position:relative;overflow:hidden;background:#d3200f;color:#fff;animation:bling 1.3s ease-in-out infinite}.deck .ai2 footer a.yel::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:shine 1.3s linear infinite}
 @keyframes bling{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,212,59,.95)}50%{transform:scale(1.05);box-shadow:0 0 calc(34*var(--u)) calc(12*var(--u)) rgba(255,212,59,.95)}}@keyframes shine{to{left:130%}}
 @media(prefers-reduced-motion:reduce){.deck .ai2 footer a.yel,.deck .ai2 footer a.yel::after{animation:none}}
+.deck .finB.finP>img{-webkit-mask-image:none;mask-image:none;opacity:.5}.deck .finB.finP.lit>img{opacity:1}
