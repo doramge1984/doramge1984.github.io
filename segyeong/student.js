@@ -1,7 +1,7 @@
 /* 학생 휴대폰 화면 */
 function mountStudent(root, bus, base = '') {
   const L = SG.letters;
-  let round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
+  let hint = '', openAt = 0, round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
   let dev = SG.get('dev', null); if (!dev) { dev = Math.random().toString(36).slice(2, 10); SG.set('dev', dev); }
   if (bus.demo) dev = 'me';
   let nick = bus.demo ? '예시학생' : SG.get('nick', ''), nickR = bus.demo ? '' : SG.get('nickR', '');
@@ -13,6 +13,7 @@ function mountStudent(root, bus, base = '') {
   const m = root.querySelector('main');
 
   function draw(force) {
+    if (state === 'open' && SG.q[cur] && SG.q[cur].type === 'cho' && choUp && choK === key() && m.querySelector('.cho.open') && !force) return choUp();
     const k = [nick, round, cur, state, JSON.stringify(result), JSON.stringify(mine[key()]), err > 2].join('|');
     if (k === shown && !force) return;
     // 글을 쓰는 중이면 화면을 바꾸지 않습니다.
@@ -28,6 +29,7 @@ function mountStudent(root, bus, base = '') {
     const a = mine[key()], open = state === 'open';
     if (Q.type === 'make') return make(Q, a);
     if (Q.type === 'plan') return planS(Q);
+    if (Q.type === 'cho') return choS(Q, a, open);
     if (Q.type === 'tap') return tapS(Q, a, open);
     if (Q.type === 'career') return careerS(Q);
     let h = `<section class="q ${open ? 'open' : 'closed'}"><p class="st">${open ? (a != null ? '보냈어요. 마감 전까지 바꿀 수 있어요' : Q.type === 'text' ? '지금 적어 주세요' : '지금 골라 주세요') : '마감했어요'}</p><h2>${Q.title}</h2>`;
@@ -85,6 +87,22 @@ function mountStudent(root, bus, base = '') {
       <h3>3. 부모님이 반대할 때 (ToT)</h3><p>괄호 안을 내 이야기로 바꿔 보세요. AI가 말한 부모님 마음은 짐작이에요. 진짜 마음은 직접 여쭤보세요.</p><pre>${Q.f}</pre><button data-c>문장 복사하기</button>
       <h3>4. 거꾸로 계획하기</h3><p>가고 싶은 곳이 생기면 같은 대화에 이어서 물어보세요.</p>${back(Q)}<p class="sm">AI가 말한 날짜와 자격은 틀릴 수 있어요. 꼭 원래 공고에서 확인하세요.</p></section>`;
     copies(); goal();
+  }
+  // 초성퀴즈: 네모 네 칸에 한 글자씩. 모두에게 거의 동시에 열리도록 문제가 나온 시각에서 4초 뒤에 칸이 열립니다.
+  let choK = '', choV = '', choUp = null, choT = 0;
+  function choS(Q, a, open) {
+    clearTimeout(choT); if (choK !== key()) { choK = key(); choV = ''; } choUp = null;
+    const wait = open && a == null ? Math.min(4000, openAt - Date.now()) : 0;
+    if (wait > 60) {
+      m.innerHTML = `<section class="cho"><p class="st">선물 퀴즈</p><h2>제일 먼저 맞히면 선물!</h2><p class="rdy">${Math.ceil(wait / 1000)}</p><p>곧 시작해요. 네 글자를 적을 준비를 하세요.</p></section>`;
+      choT = setTimeout(() => draw(true), wait % 1000 || 1000); return;
+    }
+    if (!open) return void (m.innerHTML = `<section class="cho"><p class="st">마감했어요</p><h2>${Q.title}</h2><div class="bx4">${[...String(a || '').padEnd(Q.n)].slice(0, Q.n).map(c => `<b>${SG.esc(c)}</b>`).join('')}</div><p>${a == null ? '이번에는 못 보냈네요.' : '내가 보낸 답이에요.'} 정답과 1등은 앞 화면에 나와요.</p></section>`);
+    m.innerHTML = `<section class="cho open"><p class="st">${a != null ? '보냈어요. 바꿔서 다시 보낼 수 있어요' : '지금! 제일 먼저 맞히면 선물'}</p><h2>${Q.title}</h2><p class="hn"></p><form><label class="bx4">${'<b></b>'.repeat(Q.n)}<input id="sgCho" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="네 글자 답"></label><button>보내기</button></form><p class="e" role="status"></p></section>`;
+    const f = m.querySelector('form'), inp = m.querySelector('input'), B = [...m.querySelectorAll('.bx4 b')], v = () => [...inp.value.replace(/\s/g, '')].slice(0, Q.n);
+    const up = () => { const c = v(); choV = inp.value; B.forEach((b, k) => { b.textContent = c[k] || hint[k] || ''; b.className = (c[k] ? '' : 'h ') + (k === Math.min(c.length, Q.n - 1) ? 'cur' : ''); }); m.querySelector('.hn').textContent = hint ? '초성 힌트가 나왔어요!' : '네모를 누르고 네 글자를 적으세요.'; };
+    inp.value = choV; inp.oninput = up; choUp = up; up();
+    f.onsubmit = e => { e.preventDefault(); const c = v().join(''); if ([...c].length < Q.n) { m.querySelector('.e').textContent = '네 글자를 다 적어 주세요.'; return inp.focus(); } inp.blur(); send(c, f.querySelector('button')); };
   }
   // 틀린 곳 찾기: AI가 만든 집 그림에서 도면과 다른 곳을 누릅니다.
   let tapK = '', tapP = [], tapZ = false;
@@ -176,6 +194,7 @@ function mountStudent(root, bus, base = '') {
       round = fresh ? c.r : null; cur = fresh ? c.q : null; state = fresh && c.q ? c.s : 'wait';
       // 선생님이 새 강의를 시작하면 닉네임을 다시 받습니다.
       if (nick && round && round !== nickR) { if (nickR && when(round) > when(nickR)) nick = ''; if (!nickR || !nick) { nickR = round; if (!bus.demo) { SG.set('nick', nick); SG.set('nickR', nickR); } } }
+      hint = (fresh && c.h) || ''; openAt = fresh && !c.h ? Date.parse(c.at) + 4000 : 0;
       result = state === 'closed' ? { a: c.a, t: c.t, w: c.w === dev } : null;
     } catch (e) { err++; }
     draw();

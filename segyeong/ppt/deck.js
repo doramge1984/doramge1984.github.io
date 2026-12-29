@@ -37,7 +37,7 @@ const SLIDES = [
   { t: 'brg', steps: 1, n: `<p>이런 생각 들지 않아요? 유명한 건축가니까 저런 질문을 하는 거지. <b>세상을 바꾸는 질문은, 대단한 사람만 할 수 있을까요?</b></p><p class="do">2~3초 기다렸다가 →</p><p><b>세 살 아이도 했어요.</b> 어떤 질문이었는지 볼까요?</p>` },
   { t: 'kid', steps: 8, n: `<p>1943년이에요. 한 아빠가 가족 여행을 가서 세 살 딸의 사진을 찍어 줬어요.</p><p>여러분은 사진 찍으면 바로 보죠? 이때는 휴대폰도, 디지털카메라도 없었어요. 필름을 넣은 카메라로 찍고,</p><p class="do">→ 누를 때마다 그림이 한 칸씩 나옵니다 (세 번)</p><p>필름을 맡기고, 사진을 종이에 뽑아 주는 인화를 기다리고, <b>며칠이 지나서야 사진을 볼 수 있었어요.</b></p><p class="do">→</p><p>그런데 아빠가 사진을 찍자마자, 세 살 딸이 물었어요. <b>"방금 찍은 사진, 왜 지금 바로 볼 수 없어요?"</b></p><p class="do">한 박자 쉬고, "여러분이 아빠라면 뭐라고 할 거예요?" 한 명에게 물어봅니다 →</p><p>보통 어른들은 이렇게 말하죠. <b>"사진은 원래 기다려야 볼 수 있는 거야."</b></p><p class="do">→</p><p>그런데 이 아빠는 웃어넘기지 않았어요. <b>"그러게, 왜 안 될까?"</b> 그 질문을 붙잡고 혼자 동네를 걸으면서 계속 생각했어요. 한 시간도 안 돼서 카메라 모습이 머릿속에 그려졌대요.</p><p class="do">→</p><p>그리고 5년 뒤, 이 카메라가 세상에 나왔어요. 이름 들어 봤죠? <b>폴라로이드예요.</b> 며칠 걸리던 사진이, 찍고 1분이면 나왔어요.</p><p class="do">→</p><p>이 대단한 질문을 한 사람은, 세 살 아이였어요. 그런데 그 질문을 진짜 카메라로 만든 건, 빛과 화학을 공부한 아빠였어요. <b>좋은 질문에는 나이가 없어요. 그 질문을 붙잡은 사람이, 세상을 바꿔요.</b></p><p class="do">아빠는 폴라로이드를 만든 에드윈 랜드, 딸은 제니퍼입니다. 랜드가 직접 남긴 이야기예요. 다만 "그러게, 왜 안 될까?"는 아빠의 마음을 쉽게 풀어 쓴 말입니다. 카메라는 1948년에 나왔고, 즉석카메라를 널리 퍼뜨린 첫 제품입니다. 폴라로이드라는 회사는 그 전부터 있었습니다. 첫 모델은 1분쯤 기다렸다가 사진을 떼어 냈고, 그림처럼 앞으로 쑥 나오는 모양은 나중 모델입니다.</p>` },
   { t: 'held', steps: 3, n: `<p>좋은 질문에는 나이가 없다고 했죠. 그럼 <b>지금 여러분이 붙잡고 있는 질문은, 뭐예요?</b></p><p class="do">5초 동안 조용히 있습니다. 대답을 받지 않아도 됩니다.</p><p>지금 없어도 괜찮아요. 오늘 하나만 찾아가면 돼요.</p><p class="do">→</p><p><b>AI 시대에는 질문이 중요하다, 이런 말 들어 봤나요?</b> 왜 그럴까요?</p><p class="do">한 명 정도 답을 들어 보고 →</p><p>예전에는 답을 많이 아는 사람이 대단했어요. 그런데 이제 <b>답은 AI가 몇 초면 해 줘요.</b></p><p class="do">→</p><p>그런데 AI는 먼저 궁금해하지 않아요. <b>질문은 내가 해야, 시작돼요.</b> 세 살 아이가 "왜 지금 바로 볼 수 없어요?" 하고 물어봐서 폴라로이드가 시작된 것처럼요.</p><p>그 아빠는 답을 만드는 데 몇 년이 걸렸죠. 여러분은 궁금한 게 생기면, 오늘 바로 AI랑 같이 시작할 수 있어요.</p><p class="do">→ 초성퀴즈로 넘어갑니다.</p>` },
-  { t: 'know', steps: 2, cho: ['ㅍ', 'ㄹ', 'ㅍ', 'ㅌ'], word: ['프', '롬', '프', '트'], n: `<p>여기서 퀴즈! <b>내 질문을 AI에게 건네면, 그걸 뭐라고 부를까요?</b></p><p class="do">바로 맞히면 → 를 두 번 눌러 정답으로 갑니다. 조용하면 → 를 한 번 눌러 초성을 보여 줍니다.</p><p>힌트 줄게요. ㅍ, ㄹ, ㅍ, ㅌ!</p><p class="do">→ 정답</p><p>맞아요, 프롬프트! 그럼 프롬프트를 어떻게 쓰면 잘 쓰는 걸까요?</p>` },
+  { t: 'know', q: 20, steps: 2, cho: ['ㅍ', 'ㄹ', 'ㅍ', 'ㅌ'], word: ['프', '롬', '프', '트'], n: `<p>여기서 퀴즈! 제일 먼저 맞힌 친구한테 <b>선물</b>이 있어요. 휴대폰을 봐 주세요.</p><p class="do">휴대폰에 "곧 시작해요"가 4초쯤 나온 뒤, 모두에게 네모 칸이 거의 동시에 열립니다.</p><p><b>내 질문을 AI에게 건네면, 그걸 뭐라고 부를까요?</b> 네 글자예요!</p><p class="do">화면 아래에 맞힌 사람 수만 나오고, 이름은 아직 안 나옵니다. 조용하면 → 를 눌러 초성 힌트를 줍니다. 휴대폰에도 힌트가 나옵니다.</p><p>힌트 줄게요. ㅍ, ㄹ, ㅍ, ㅌ!</p><p class="do">→ 마감하고 정답과 1등이 나옵니다. 힌트 없이 바로 맞혔어도 → 를 두 번 누르면 됩니다.</p><p>맞아요, 프롬프트! 그럼 프롬프트를 어떻게 쓰면 잘 쓰는 걸까요?</p><p class="do">순서는 답이 서버에 도착한 시각으로 정합니다. 1등이 자리에 없거나 이름이 곤란하면 '다음 사람'을 누르세요. 정답은 띄어쓰기를 빼고 "프롬프트"와 똑같아야 합니다.</p>` },
   { t: 'pq', n: `<p>프롬프트, 다들 써 봤죠? 그럼 <b>프롬프트를 잘 쓰는 방법, 알고 있나요?</b></p><p class="do">한두 명 대답을 듣습니다. "자세히 써요", "역할을 줘요" 같은 답이 나오면 "오, 맞아요!" 하고 받아 줍니다.</p><p>방법은 정말 많은데, 오늘은 여러분한테 제일 도움이 될 것 하나만 소개할게요.</p><p class="do">→</p>` },
   { t: 'meta', steps: 1, n: `<p>바로 <b>메타프롬프트</b>예요. 이름이 좀 어렵죠?</p><p class="do">→</p><p>쉽게 말하면, <b>AI에게 인터뷰를 받는 거예요.</b> 보통은 내가 묻고 AI가 대답하잖아요. 이건 반대예요. AI가 묻고, 내가 대답해요.</p>` },
   { t: 'when', steps: 2, n: `<p>그럼 언제 쓸까요?</p><p class="do">→</p><p>첫 번째. <b>머릿속에 생각은 있는데, 정리가 안 될 때.</b> 이런 적 있죠?</p><p class="do">→</p><p>두 번째. <b>결과물은 내야 하는데, 뭘 준비해야 할지 모를 때.</b> 필요한 걸 하나하나 모르니까 시작도 못 하잖아요. 그럴 때 AI한테 "나한테 필요한 걸 하나씩 물어봐 줘" 하는 거예요.</p>` },
@@ -147,10 +147,10 @@ function mountDeck(root, bus, base = '../') {
     if (s.t === 'kid' && step < 7) return `<div class="kid5 ${step > 5 ? 'two' : ''}"><h2>${step > 5 ? '그런데 이 아빠는, 그 질문을 <em>붙잡았어요</em>' : '이 질문에, 보통 어른들은 이렇게 말해요'}</h2><p class="top"><span>세 살 딸</span>“방금 찍은 사진, 왜 지금 바로 볼 수 없어요?”</p><div><section class="ad"><h3>보통 어른들</h3><p>“사진은 원래<br>기다려야<br>볼 수 있는 거야”</p></section><b class="vs">VS</b><section class="da"><h3>이 아빠</h3><p><b class="bl">“그러게,<br>왜 안 될까?”<i>✦</i><i>✦</i><i>✦</i><i>✦</i></b></p><small>혼자 동네를 걸으며, 계속 생각했어요</small></section></div></div>`;
     if (s.t === 'kid') return `<div class="kid6"><div><figure>${pola}</figure><section><h2>5년 뒤, 아빠가 만든 카메라</h2><h1>폴라로이드</h1><p><s>며칠</s><b>→</b><strong>1분</strong></p></section></div><h1 class="end ${step > 7 ? 'on' : 'off'}">좋은 질문에는 나이가 없어요.<br><u>그 질문을 붙잡은 사람이, 세상을 바꿔요</u></h1></div>`;
     if (s.t === 'pq') return `<div class="held"><h1><em>프롬프트</em>를 잘 쓰는 방법,<br>알고 있나요?</h1></div>`;
-    if (s.t === 'held' && step) return `<div class="aiq"><h2>AI 시대에는 <em>질문이 중요하다</em>,<br>들어 봤나요?</h2><p class="${step > 1 ? 'on' : 'off'}"><b>답</b><span>AI가 몇 초면 해 줘요</span></p><p class="y ${step > 2 ? 'on' : 'off'}"><b>질문</b><span>내가 해야, 시작돼요</span></p></div>`;
+    if (s.t === 'held' && step) return `<div class="aiq2"><h2>AI 시대에는 <em>질문이 중요하다</em>, 들어 봤나요?</h2><div><section class="${step > 1 ? 'on' : 'off'}"><small>답은</small><h1>AI가<br>몇 초면 해요</h1></section><section class="g ${step > 2 ? 'on' : 'off'}"><small>질문은</small><h1>내가 해야<br>시작돼요</h1></section></div></div>`;
     if (s.t === 'held') return `<div class="held"><h1>지금 여러분이 붙잡고 있는<br><em>질문</em>은, 뭐예요?</h1></div>`;
     if (s.t === 'hold') return step > 1 ? `<div class="hold2"><p>“${esc(picked || '원래 그래')}”</p><h1>왜 그럴까?</h1><h2><u>방금, 불편이 질문이 됐어요</u></h2></div>` : `<div class="hold"><h1>우리 학교에서 <em>“원래 그래”</em> 하고<br>넘어간 불편한 것, 하나만!</h1><p>폴라로이드도, 이렇게 작은 불편에서 시작됐어요</p><div class="chips"></div>${step ? '<p class="live">어떤 걸 골라 볼까요?</p>' : live()}</div>`;
-    if (s.t === 'know') return `<div class="know"><h2>그 질문을 AI에게 건네면, 뭐라고 부를까요?</h2><div class="${step > 1 ? 'ok' : ''}">${s.cho.map((c, k) => `<b>${step > 1 ? s.word[k] : step ? c : '?'}</b>`).join('')}</div></div>`;
+    if (s.t === 'know') return step > 1 ? `<div class="know kwin"><h2>정답은</h2><div class="ok">${s.word.map(c => `<b>${c}</b>`).join('')}</div><section class="rank"></section></div>` : `<div class="know"><h2>그 질문을 AI에게 건네면, 뭐라고 부를까요?</h2><div>${s.cho.map(c => `<b>${step ? c : ''}</b>`).join('')}</div><p class="kst"></p></div>`;
     if (s.t === 'tips') return `<div class="tips"><h2>프롬프트 잘 쓰는 법, 세 가지</h2><ol>${s.li.map(([a, b, c], k) => `<li><b>${k + 1}</b><div><h3>${a}${b ? `<small>${b}</small>` : ''}</h3><p>${c}</p></div></li>`).join('')}</ol></div>`;
     if (s.t === 'tip1') return `<div class="tip"><h2 class="tipH"><b>1</b>정확하게 말하기</h2><div class="bad"><p>“멋진 집 그려 줘”</p><small>방은 몇 개? 누가 살아? AI가 알아서 정해요</small></div><div class="good ${step ? 'on' : 'off'}"><p>“<u>방 3개</u>, <u>4명이 살</u> 집을 <u>위에서 본 모습</u>으로 그려 줘”</p><ul><li>무엇을</li><li>누가</li><li>어떻게</li></ul></div></div>`;
     if (s.t === 'tip2') return `<div class="tip two2"><figure><img src="${base}img/q1c.jpg" alt="커다란 바위 사이에 지은 집"></figure><div><h2 class="tipH"><b>2</b>거꾸로 물어보기 <small>리버스 프롬프트</small></h2><p class="say1">“이런 사진을 만들려면 뭐라고 써야 해?”</p><div class="${step ? 'on' : 'off'}"><small>AI가 써 준 프롬프트</small><p>풀이 자란 언덕 위, 커다란 바위 사이에 끼어 있는 작은 돌집. 붉은 기와지붕, 구름 낀 하늘. 실제 건축 사진처럼.</p></div></div></div>`;
@@ -261,6 +261,7 @@ function mountDeck(root, bus, base = '../') {
   function tally() {
     const s = S(), Q = SG.q[s.q]; if (!Q) return;
     const v = list, c = $('.cnt'); if (c) c.textContent = v.length;
+    if (s.t === 'know') return quiz();
     if (s.free) { const g = $('.gal'); if (g) g.innerHTML = v.filter(x => bus.demo || SG.link(x.a) === x.a).map(x => bus.demo ? `<button>${esc(x.n)}</button>` : `<a href="${esc(x.a)}" target="_blank" rel="noopener">${esc(x.n || '우리 팀')}</a>`).join('') || '<p class="empty">작품을 올리면 여기에 보여요</p>'; return; }
     if (was(s) && step) return;
     if (s.t === 'text' || s.t === 'build' || s.t === 'hold') {
@@ -292,23 +293,31 @@ function mountDeck(root, bus, base = '../') {
     slide.querySelectorAll('.qr').forEach(e => { if (window.QRCode) new QRCode(e, { text: SG.site, width: 480, height: 480, colorDark: '#10243f', colorLight: '#ffffff' }); });
     tally();
   }
-  async function pull() { const s = S(), q = s.q, at = i; if (!q || step) return; try { const l = sgLatest(await bus.ans(round, q)); if (at === i && !step) { list = l; tally(); } off(false); } catch (e) { off(true); } }
+  async function pull() { const s = S(), q = s.q, at = i, kn = s.t === 'know', shut9 = () => kn ? step > 1 : step; if (!q || shut9()) return; try { const raw = await bus.ans(round, q), l = kn ? raw : sgLatest(raw); if (at === i && !shut9()) { list = l; tally(); } off(false); } catch (e) { off(true); } }
+  // 초성퀴즈: 맞힌 사람을 답이 도착한 순서로 세웁니다. 한 사람은 한 번만 셉니다.
+  const firsts = () => { const w = S().word.join(''), seen = new Set(), out = []; list.forEach(x => { if (String(x.a).replace(/\s/g, '') === w && !seen.has(x.d)) { seen.add(x.d); if (!veil.has(x.d)) out.push(x); } }); return out; };
+  function quiz() {
+    const ok = firsts(), st = $('.kst'), rk = $('.rank');
+    if (st) st.innerHTML = `<b>${new Set(list.map(x => x.d)).size}명</b>이 보냈어요 ${ok.length ? `<u>${ok.length}명이 맞혔어요!</u>` : ''}`;
+    if (rk) rk.innerHTML = ok.length ? `<small>가장 먼저 맞힌 사람</small><h1 style="--c:${Math.max(4, [...(ok[0].n || '이름 없음')].length)}">${esc(ok[0].n || '이름 없음')}</h1><p>${ok.slice(1, 5).map((x, k) => `<span>${k + 2}등 ${esc(x.n || '이름 없음')} <i>+${Math.max(0, (new Date(x.at) - new Date(ok[0].at)) / 1000).toFixed(1)}초</i></span>`).join('')}</p><button data-nx="${esc(ok[0].d)}">다음 사람</button>` : '<small>아직 맞힌 사람이 없어요</small>';
+  }
   const off = b => root.classList.toggle('off', b);
   async function ctl(o) { try { await bus.send('sg_ctl', { r: round, ...o }); off(false); } catch (e) { off(true); } }
   function enter() {
     clearInterval(timer); const s = S(); list = []; picked = ''; if (s.min && clkAt !== i) { clearInterval(run); run = 0; left = s.min * 60; clkAt = i; }
-    if (s.q && !s.free && !['build', 'one', 'photo'].includes(s.t) && closedList[s.q]) { step = 1; list = closedList[s.q]; }
+    if (s.q && !s.free && !['build', 'one', 'photo'].includes(s.t) && closedList[s.q]) { step = s.t === 'know' ? 2 : 1; list = closedList[s.q]; }
     draw();
     if (s.q && !step) { ctl({ q: s.q, s: 'open' }); pull(); timer = setInterval(pull, bus.demo ? 400 : 1800); if (bus.demo && bus.fake) bus.fake(round, s.q, s.a); }
     else if (!s.q) ctl({ q: 0, s: 'wait' });
   }
   async function close() {
     const s = S(); clearInterval(timer);
-    try { list = sgLatest(await bus.ans(round, s.q)); } catch (e) { off(true); }
-    step = 1; closedList[s.q] = list; if (!bus.demo) SG.set('closed-' + round, closedList);
+    try { const raw = await bus.ans(round, s.q); list = s.t === 'know' ? raw : sgLatest(raw); } catch (e) { off(true); }
+    step = s.t === 'know' ? 2 : 1; closedList[s.q] = list; if (!bus.demo) SG.set('closed-' + round, closedList);
     ctl({ q: s.q, s: 'closed', ...(s.a != null && s.t !== 'one' ? { a: s.a, t: s.name + ', ' + s.where } : {}) }); draw();
   }
   function go(d) {
+    if (d > 0 && S().t === 'know' && step < 2) { if (step) return close(); step = 1; ctl({ q: S().q, s: 'open', h: S().cho.join('') }); return draw(); }
     if (d > 0 && S().q && !S().free && !step) return close();
     if (d > 0 && S().steps && step < S().steps) { step++; if (S().t === 'one') ctl({ q: S().q, s: 'closed', a: S().a, t: '한 줄로 만든 이미지' }); return draw(); }
     const n = i + d; if (n < 0 || n >= SLIDES.length || (d > 0 && SLIDES[n].keep && !S().keep)) return; i = n; step = 0; enter();
@@ -379,6 +388,7 @@ function mountDeck(root, bus, base = '../') {
     if (b && b.dataset.g) return to(+b.dataset.g);
     if (b && b.classList.contains('pick')) return pick();
     if (b && b.dataset.w) return openNames(+b.dataset.w);
+    if (b && b.dataset.nx) { veil.add(b.dataset.nx); return tally(); }
     if (b && b.dataset.v) { veil.add(b.dataset.v); tally(); return openNames(+b.dataset.w2); }
     if (b && b.dataset.y) return renew();
     if (e.target.closest('.jump')) { if (b && b.dataset.k === 'z') shut(); return; }
