@@ -56,6 +56,7 @@ function mountStudent(root, bus, base = '') {
     const Q = SG.q[17]; root.classList.add('play');
     m.innerHTML = `<section class="gift"><p class="st">오늘의 선물</p><h2>${Q.title}</h2><p>집에서 이어서 해 보세요. 궁금한 것을 눌러 보세요.</p>
       <h3>제미나이에게 물어보기</h3><details><summary>AI에게 진로 인터뷰 받기</summary><pre>${SG.q[18].p}</pre><button data-c>문장 복사하기</button></details><details><summary>가고 싶은 곳에서 거꾸로 계획하기</summary>${back(SG.q[18])}</details><details><summary>내 도면으로 연습하기</summary><dl><dt>내가 그린 도면 사진을 넣고</dt></dl><pre>${SG.q[18].d}</pre><button data-c>문장 복사하기</button></details>${gem}
+      <h3>자소서와 면접 준비</h3>${Q.jobs.map(w => `<details><summary>${w.t}</summary><dl><dt>이렇게 물어보세요</dt></dl><pre>${w.p}</pre><button data-c>문장 복사하기</button><dl><dt>알아 두기</dt><dd>${w.k}</dd></dl></details>`).join('')}
       <h3>선배들이 간 길</h3>
       ${Q.ways.map((w, i) => `<details><summary><b>${i + 1}</b>${w.t}</summary><dl><dt>선배들이 간 곳</dt><dd>${w.w}</dd><dt>알아 두기</dt><dd>${w.k}</dd><dt>제미나이 노트북에 넣을 자료</dt><dd>${w.f}</dd><dt>이렇게 물어보세요</dt></dl><pre>${w.p}</pre><button data-c="${i}">문장 복사하기</button></details>`).join('')}
       <h3>제미나이 노트북 쓰는 법</h3><ol><li>아래 버튼으로 열고, 새 노트북 만들기</li><li>자료(PDF, 사진, 링크) 넣기</li><li>복사한 문장 붙여 넣기</li></ol><a class="go" href="https://notebook.google.com" target="_blank" rel="noopener">제미나이 노트북 열기</a>
