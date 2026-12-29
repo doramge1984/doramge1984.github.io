@@ -220,3 +220,4 @@
 @media(prefers-reduced-motion:reduce){.deck .ai2 footer a.yel,.deck .ai2 footer a.yel::after{animation:none}}
 .deck .finB.finP>img{-webkit-mask-image:none;mask-image:none;opacity:.5}.deck .finB.finP.lit>img{opacity:1}
 .deck .slide[data-t=frames]{background:var(--ink)}.deck .slide .frames h2{color:#fff}.deck .frames h2 em{font-style:normal;color:var(--mark)}.deck .slide .frames h2 u{color:var(--ink)}.deck .frames figure{color:var(--ink);border-color:#fff}.deck .frames figure.on{border-color:var(--mark)}
+.deck .slide .cv h1.rdT{color:#c9190b}
