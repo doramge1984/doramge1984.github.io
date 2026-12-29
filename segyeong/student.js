@@ -10,7 +10,7 @@ function mountStudent(root, bus, base = '') {
   const mine = bus.demo ? {} : SG.get('mine', {});
   const key = () => round + '_' + cur;
   root.classList.add('stu');
-  root.innerHTML = `<header><p>세경고 3D건축인테리어과 특강</p><h1>AI가 도면을 그리는데,<br>나는 왜 건축을 배우지?</h1></header><main></main><footer>12월 30일(수) 11:00 · FlowDX 이애진</footer>`;
+  root.innerHTML = `<header><p>세경고 3D건축인테리어과 AI 리터러시 특강</p><h1>AI가 도면을 그리는데,<br>나는 왜 건축을 배우지?</h1></header><main></main><footer>12월 30일(수) 11:00 · FlowDX 이애진</footer>`;
   const m = root.querySelector('main');
 
   function draw(force) {

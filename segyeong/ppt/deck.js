@@ -1,7 +1,7 @@
 /* 강의용 웹PPT. 슬라이드를 더하려면 SLIDES 에 한 묶음을 더 넣으면 됩니다. */
 const SLIDES = [
   // ① 시작 11:00~11:03
-  { t: 'cover', n: `<p>안녕하세요, 여러분. AI를 가르치는 이애진입니다.</p><p>오늘 제목이 좀 세죠? "AI가 도면을 그리는데, 나는 왜 건축을 배우지?" 이 질문의 답을 오늘 같이 찾아볼 거예요.</p><p class="do">학생들이 들어오는 동안 이 화면을 띄워 두고, 먼저 온 학생부터 QR로 접속하게 합니다.</p>` },
+  { t: 'cover', steps: 1, n: `<p class="do">학생들이 들어오는 동안 이 화면을 띄워 두고, 먼저 온 학생부터 QR로 접속하게 합니다.</p><p>안녕하세요, 여러분. 오늘 제목이 좀 세죠? <b>"AI가 도면을 그리는데, 나는 왜 건축을 배우지?"</b> 이 질문의 답을 오늘 같이 찾아볼 거예요.</p><p class="do">→ 강사 소개</p><p>저는 <b>이애진</b>입니다. 학교와 대학, 기업에서 AI를 가르치고 있어요.</p><p class="do">약력은 화면에 있으니 읽지 말고 바로 넘어갑니다.</p>` },
   { t: 'qr', n: `<p>오늘은 휴대폰을 꺼내도 됩니다. 카메라로 QR을 비추고, 뜨는 링크를 눌러 주세요.</p><p>닉네임을 적고 들어오면 돼요. 별명도 좋아요. 퀴즈 정답자 중에서 추첨해서 선물을 줄 거예요.</p><p class="do">30초쯤 기다립니다. 안 되는 학생은 옆 친구와 같이 하게 합니다.</p>` },
 
   // ② 진짜 건물 찾기 11:03~11:08
@@ -128,7 +128,8 @@ function mountDeck(root, bus, base = '../') {
 
   function html() {
     const s = S(), Q = SG.q[s.q];
-    if (s.t === 'cover') return `<div class="cover"><div><p>세경고등학교 3D건축인테리어과</p><h1>AI가 도면을 그리는데,<br>나는 왜 건축을 배우지?</h1><p>12월 30일(수) 11:00 · FlowDX 이애진</p><div class="cq"><div class="qr"></div><p>먼저 들어와<br>기다려 주세요</p></div></div>${plan}</div>`;
+    if (s.t === 'cover' && step) return `<div class="me9"><img src="${base}img/aejin.jpg" alt="이애진 강사 사진"><div><p class="k">강사</p><h1>이애진</h1><h2>플로우디엑스(FlowDX) 대표</h2><ul><li>구글 공식 PD 파트너사</li><li>구글 공인 트레이너</li><li>서울대학교 정보문화학(ICT) 전공</li><li>경인교육대학교 대학원 컴퓨터교육 전공</li></ul></div></div>`;
+    if (s.t === 'cover') return `<div class="cover"><div><p>세경고 3D건축인테리어과 AI 리터러시 특강</p><h1>AI가 도면을 그리는데,<br>나는 왜 건축을 배우지?</h1><p>12월 30일(수) 11:00 · FlowDX 이애진</p><div class="cq"><div class="qr"></div><p>먼저 들어와<br>기다려 주세요</p></div></div>${plan}</div>`;
     if (s.t === 'qr') return `<div class="join"><div class="qr"></div><div><h1>휴대폰 카메라로<br>비춰 주세요</h1><ol><li>아래에 뜨는 링크 누르기</li><li>닉네임 적기</li><li>입장하기</li></ol><p class="url">${SG.site.replace('https://', '')}</p></div></div>`;
     if (s.t === 'rule') return `<div class="rule"><h1>셋 중 진짜 건물은<br>딱 하나</h1><div class="abc"><b>A</b><b>B</b><b>C</b></div><p>나머지 둘은 AI가 만들었어요. 휴대폰으로 골라 주세요.</p></div>`;
     if (s.t === 'photo') return `<div class="photo ${step ? 'done' : ''}"><h2>${Q.title}</h2><div class="three">${Q.img.map((n, k) => `<figure class="${k === s.a ? 'real' : 'ai'}"><div class="im"><img src="${base}img/${n}.jpg" alt="보기 ${L[k]}"><b>${L[k]}</b>${step ? `<em>${k === s.a ? '진짜' : 'AI'}</em>` : ''}</div><div class="bar"><i></i></div><figcaption></figcaption></figure>`).join('')}</div>${step ? `<div class="ans"><p><strong>${s.name}</strong> ${s.say}<small>${s.where}</small></p><button class="pick">정답자 중 추첨하기</button><p class="cr">${s.credit}. 다른 두 장은 제미나이로 만든 이미지.</p></div>` : live()}</div>`;
