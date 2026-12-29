@@ -60,18 +60,20 @@ const SG = {
 function sgLive() {
   const url = 'https://bklnkahbuglnrxpohgmm.supabase.co/rest/v1/comments';
   const h = { apikey: 'sb_publishable_iNyZyK0aRV0AeaFe6u2RFw_D2IiE-QP', 'Content-Type': 'application/json' };
+  // 8초 안에 답이 없으면 끊고 다시 합니다.
+  const lim = () => window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {};
   const rows = async q => {
-    const r = await fetch(url + '?select=text,created_at&' + q, { headers: h, cache: 'no-store' });
+    const r = await fetch(url + '?select=text,created_at&' + q, { headers: h, cache: 'no-store', ...lim() });
     if (!r.ok) throw new Error(r.status);
     return (await r.json()).map(x => { try { return { ...JSON.parse(x.text), at: x.created_at }; } catch (e) { return null; } }).filter(Boolean);
   };
   return {
-    every: 2500,
+    every: 1700,
     async send(board, o) {
-      const r = await fetch(url, { method: 'POST', headers: { ...h, Prefer: 'return=minimal' }, body: JSON.stringify({ board, text: JSON.stringify(o) }) });
+      const r = await fetch(url, { method: 'POST', ...lim(), headers: { ...h, Prefer: 'return=minimal' }, body: JSON.stringify({ board, text: JSON.stringify(o) }) });
       if (!r.ok) throw new Error(r.status);
     },
-    ctl: () => rows('board=eq.sg_ctl&order=created_at.desc&limit=30'),
+    ctl: () => rows('board=eq.sg_ctl&order=created_at.desc&limit=1'),
     ans: (r, q) => rows('board=eq.sg_ans&text=like.' + encodeURIComponent('{"r":"' + r + '","q":' + q + ',*') + '&order=created_at.asc&limit=1000')
   };
 }

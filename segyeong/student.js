@@ -1,7 +1,7 @@
 /* 학생 휴대폰 화면 */
 function mountStudent(root, bus, base = '') {
   const L = SG.letters;
-  let hint = '', sec = 1, openAt = 0, round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
+  let sec = 1, openAt = 0, round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
   let dev = SG.get('dev', null); if (!dev) { dev = Math.random().toString(36).slice(2, 10); SG.set('dev', dev); }
   if (bus.demo) dev = 'me';
   let nick = bus.demo ? '예시학생' : SG.get('nick', ''), nickR = bus.demo ? '' : SG.get('nickR', '');
@@ -104,7 +104,7 @@ function mountStudent(root, bus, base = '') {
     if (!open) return void (m.innerHTML = `<section class="cho"><p class="st">마감했어요</p><h2>${Q.title}</h2><div class="bx4">${[...String(a || '').padEnd(Q.n)].slice(0, Q.n).map(c => `<b>${SG.esc(c)}</b>`).join('')}</div><p>${a == null ? '이번에는 못 보냈네요.' : '내가 보낸 답이에요.'} 정답과 1등은 앞 화면에 나와요.</p></section>`);
     m.innerHTML = `<section class="cho open"><p class="st">${a != null ? '보냈어요. 바꿔서 다시 보낼 수 있어요' : '지금! 제일 먼저 맞히면 선물'}</p><h2>${Q.title}</h2><p class="hn"></p><form><label class="bx4">${'<b></b>'.repeat(Q.n)}<input id="sgCho" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="네 글자 답"></label><button>보내기</button></form><p class="e" role="status"></p></section>`;
     const f = m.querySelector('form'), inp = m.querySelector('input'), B = [...m.querySelectorAll('.bx4 b')], v = () => [...inp.value.replace(/\s/g, '')].slice(0, Q.n);
-    const up = () => { const c = v(); choV = inp.value; B.forEach((b, k) => { b.textContent = c[k] || hint[k] || ''; b.className = (c[k] ? '' : 'h ') + (k === Math.min(c.length, Q.n - 1) ? 'cur' : ''); }); m.querySelector('.hn').textContent = hint ? '초성 힌트가 나왔어요!' : '네모를 누르고 네 글자를 적으세요.'; };
+    const up = () => { const c = v(); choV = inp.value; B.forEach((b, k) => { b.textContent = c[k] || ''; b.className = (c[k] ? '' : 'h ') + (k === Math.min(c.length, Q.n - 1) ? 'cur' : ''); }); m.querySelector('.hn').textContent = '네모를 누르고 네 글자를 적으세요.'; };
     inp.value = choV; inp.oninput = up; choUp = up; up();
     f.onsubmit = e => { e.preventDefault(); const c = v().join(''); if ([...c].length < Q.n) { m.querySelector('.e').textContent = '네 글자를 다 적어 주세요.'; return inp.focus(); } inp.blur(); send(c, f.querySelector('button')); };
   }
@@ -199,18 +199,22 @@ function mountStudent(root, bus, base = '') {
     try { await bus.send('sg_ans', { r: round, q, d: dev, n: nick, a }); mine[k] = a; if (!bus.demo) SG.set('mine', mine); draw(true); }
     catch (e) { btn.classList.remove('ing'); const p = m.querySelector('.e'); if (p) p.textContent = '전송이 안 됐어요. 한 번 더 눌러 주세요.'; }
   }
+  let turn = 0;
   async function poll() {
+    const my = ++turn;
     try {
-      const c = (await bus.ctl())[0]; err = 0;
+      const c = (await bus.ctl())[0]; if (my !== turn) return; err = 0;
       const fresh = c && Date.now() - new Date(c.at) < 3 * 3600e3;
       round = fresh ? c.r : null; cur = fresh ? c.q : null; state = fresh && c.q ? c.s : 'wait';
       // 선생님이 새 강의를 시작하면 닉네임을 다시 받습니다.
       if (nick && round && round !== nickR) { if (nickR && when(round) > when(nickR)) nick = ''; if (!nickR || !nick) { nickR = round; if (!bus.demo) { SG.set('nick', nick); SG.set('nickR', nickR); } } }
-      hint = (fresh && c.h) || ''; sec = (fresh && +c.sec) || 1; openAt = fresh && !c.h ? Date.parse(c.at) + 4000 : 0;
+      sec = (fresh && +c.sec) || 1; openAt = fresh && !c.h ? Date.parse(c.at) + 4000 : 0;
       result = state === 'closed' ? { sp: c.sp, a: c.a, t: c.t, w: c.w === dev } : null;
     } catch (e) { err++; }
     draw();
   }
   draw(true); poll();
+  // 휴대폰을 다시 켜거나 다른 앱에서 돌아오면 바로 지금 화면을 받습니다.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); }); addEventListener('pageshow', () => poll()); addEventListener('online', () => poll());
   (function loop() { setTimeout(async () => { if (!document.hidden) await poll(); loop(); }, bus.every + (bus.demo ? 0 : Math.random() * 600)); })();
 }
