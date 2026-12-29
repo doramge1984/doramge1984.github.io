@@ -1,7 +1,7 @@
 /* 학생 휴대폰 화면 */
 function mountStudent(root, bus, base = '') {
   const L = SG.letters;
-  let hint = '', openAt = 0, round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
+  let hint = '', sec = 1, openAt = 0, round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
   let dev = SG.get('dev', null); if (!dev) { dev = Math.random().toString(36).slice(2, 10); SG.set('dev', dev); }
   if (bus.demo) dev = 'me';
   let nick = bus.demo ? '예시학생' : SG.get('nick', ''), nickR = bus.demo ? '' : SG.get('nickR', '');
@@ -14,7 +14,7 @@ function mountStudent(root, bus, base = '') {
 
   function draw(force) {
     if (state === 'open' && SG.q[cur] && SG.q[cur].type === 'cho' && choUp && choK === key() && m.querySelector('.cho.open') && !force) return choUp();
-    const k = [nick, round, cur, state, JSON.stringify(result), JSON.stringify(mine[key()]), err > 2].join('|');
+    const k = [nick, round, cur + '-' + sec, state, JSON.stringify(result), JSON.stringify(mine[key()]), err > 2].join('|');
     if (k === shown && !force) return;
     // 글을 쓰는 중이면 화면을 바꾸지 않습니다.
     if (!force && k !== shown && m.querySelector('input:focus') && state === 'open' && shown.split('|').slice(1, 4).join() === k.split('|').slice(1, 4).join()) return;
@@ -81,11 +81,15 @@ function mountStudent(root, bus, base = '') {
   function goal() { const i = m.querySelector('.goalI'); if (!i) return; const p = m.querySelector('.goalP'), up = () => { p.textContent = SG.q[18].r(i.value.trim()); }; i.value = bus.demo ? '' : SG.get('goal', ''); i.oninput = () => { up(); if (!bus.demo) SG.set('goal', i.value.trim()); }; up(); }
   // 진로 인터뷰 실습
   function careerS(Q) {
-    m.innerHTML = `<section class="gift"><h2>${Q.title}</h2><p>AI에게 인터뷰를 받아 봐요.</p><h3>1. 인터뷰 받기</h3><pre>${Q.p}</pre><button data-c>문장 복사하기</button>${gem}
-      <p>붙여 넣고 보내면 AI가 하나씩 물어봐요. "몰라요"라고 해도 괜찮아요.</p><p class="chk">이름, 연락처, 성적, 자세한 집안 사정은 <b>쓰지 마세요.</b> AI의 추천은 참고만 하고, 정하는 건 내가 해요.</p>
-      <h3>2. 세 사람의 토론 보기 (ToT)</h3><p>못 고르겠으면, 학년과 고민을 내 이야기로 바꿔서 보내 보세요.</p><pre>${Q.t}</pre><button data-c>문장 복사하기</button>
-      <h3>3. 부모님이 반대할 때 (ToT)</h3><p>괄호 안을 내 이야기로 바꿔 보세요. AI가 말한 부모님 마음은 짐작이에요. 진짜 마음은 직접 여쭤보세요.</p><pre>${Q.f}</pre><button data-c>문장 복사하기</button>
-      <h3>4. 거꾸로 계획하기</h3><p>가고 싶은 곳이 생기면 같은 대화에 이어서 물어보세요.</p>${back(Q)}<p class="sm">AI가 말한 날짜와 자격은 틀릴 수 있어요. 꼭 원래 공고에서 확인하세요.</p></section>`;
+    const P = [
+      ['AI에게 진로 인터뷰 받기', '붙여 넣고 보내면 AI가 하나씩 물어봐요. "몰라요"라고 해도 괜찮아요.', Q.p],
+      ['취업할까, 더 배울까? 세 사람의 토론 (ToT)', '학년과 고민을 내 이야기로 바꿔서 보내 보세요.', Q.t],
+      ['부모님과 의견이 다를 때 (ToT)', '괄호 안을 내 이야기로 바꿔 보세요. AI가 말한 부모님 마음은 짐작이에요. 진짜 마음은 직접 여쭤보세요.', Q.f]];
+    const box = ([t, d, p]) => `<p>${d}</p><pre>${p}</pre><button data-c>문장 복사하기</button>`, now = P[sec - 1] || P[0];
+    m.innerHTML = `<section class="gift now9"><p class="st">지금 화면의 문장</p><h2>${now[0]}</h2>${box(now)}${gem}
+      <p class="chk">이름, 연락처, 성적, 자세한 집안 사정은 <b>쓰지 마세요.</b> AI의 추천은 참고만 하고, 정하는 건 내가 해요.</p>
+      <h3>다른 문장도 있어요</h3>${P.filter(x => x !== now).map(x => `<details><summary>${x[0]}</summary>${box(x)}</details>`).join('')}<details><summary>가고 싶은 곳에서 거꾸로 계획하기</summary><p>가고 싶은 곳이 생기면 같은 대화에 이어서 물어보세요.</p>${back(Q)}<p class="sm">AI가 말한 날짜와 자격은 틀릴 수 있어요. 꼭 원래 공고에서 확인하세요.</p></details></section>`;
+    if (root.parentElement) (bus.demo ? root.parentElement : window).scrollTo(0, 0);
     copies(); goal();
   }
   // 초성퀴즈: 네모 네 칸에 한 글자씩. 모두에게 거의 동시에 열리도록 문제가 나온 시각에서 4초 뒤에 칸이 열립니다.
@@ -194,7 +198,7 @@ function mountStudent(root, bus, base = '') {
       round = fresh ? c.r : null; cur = fresh ? c.q : null; state = fresh && c.q ? c.s : 'wait';
       // 선생님이 새 강의를 시작하면 닉네임을 다시 받습니다.
       if (nick && round && round !== nickR) { if (nickR && when(round) > when(nickR)) nick = ''; if (!nickR || !nick) { nickR = round; if (!bus.demo) { SG.set('nick', nick); SG.set('nickR', nickR); } } }
-      hint = (fresh && c.h) || ''; openAt = fresh && !c.h ? Date.parse(c.at) + 4000 : 0;
+      hint = (fresh && c.h) || ''; sec = (fresh && +c.sec) || 1; openAt = fresh && !c.h ? Date.parse(c.at) + 4000 : 0;
       result = state === 'closed' ? { a: c.a, t: c.t, w: c.w === dev } : null;
     } catch (e) { err++; }
     draw();
