@@ -1,4 +1,5 @@
 /* 학생 휴대폰 화면 */
+const GIFT_FROM = Date.parse('2026-12-30T12:10:00+09:00');
 function mountStudent(root, bus, base = '') {
   const L = SG.letters;
   let sec = 1, openAt = 0, round = null, cur = null, state = 'wait', result = null, shown = '', err = 0;
@@ -22,11 +23,13 @@ function mountStudent(root, bus, base = '') {
     root.classList.toggle('play', !!(nick && SG.q[cur] && state !== 'wait'));
     // 선물 페이지는 한 번 받으면 강의가 끝난 뒤에도 같은 주소에서 다시 볼 수 있습니다.
     if (cur === 17 && state !== 'wait') { if (!bus.demo) SG.set('gift', 1); return giftS(); }
-    if (!round && !bus.demo && SG.get('gift', 0)) return giftS();
+    // 특강이 끝난 뒤(12월 30일 12시 10분부터)에는 누가 들어와도 선물 페이지가 바로 열립니다. 닉네임도 묻지 않습니다.
+    if (!bus.demo && ((!round && SG.get('gift', 0)) || (state === 'wait' && Date.now() > GIFT_FROM))) return giftS();
     if (!nick) return join();
     const Q = SG.q[cur];
     if (!Q || state === 'wait') return void (m.innerHTML = `<section class="wait"><div class="plan"><i></i><i></i><i></i></div><h2>${SG.esc(nick)}님, 반가워요</h2><p>${err > 2 ? '연결이 잠깐 끊겼어요. 다시 찾고 있어요.' : '지금은 앞 화면을 봐 주세요. 문제가 나오면 여기도 바로 바뀌어요.'}</p></section>`);
     const a = mine[key()], open = state === 'open';
+    if (Q.type === 'luck') { const w = !open && result && result.w; return void (m.innerHTML = `<section class="q"><p class="st">추첨</p>${w ? `<p class="luck">당첨!<small>${SG.esc(nick)}님, 이 화면을 보여 주세요</small></p>` : `<h2>${open ? '나무 전구에 내 이름이 걸렸어요' : '이번에는 다른 친구가 됐어요'}</h2><p>${open ? '불빛이 어디서 멈출까요? 앞 화면을 봐 주세요.' : '한 번 더 뽑을 수도 있어요. 앞 화면을 봐 주세요.'}</p>`}</section>`); }
     if (Q.type === 'make') return make(Q, a);
     if (Q.type === 'plan') return planS(Q);
     if (Q.type === 'cho') return choS(Q, a, open);
@@ -50,6 +53,9 @@ function mountStudent(root, bus, base = '') {
       const f = m.querySelector('form'); if (f) f.onsubmit = e => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (v) { f.querySelector('input').blur(); send(v.slice(0, Q.max), f.querySelector('button')); } };
     }
   }
+  // 들어오면 출석을 한 번 남깁니다. 문제를 하나도 안 풀어도 추첨에 들어갑니다.
+  let inR = '';
+  function here() { if (!nick || !round || inR === round || nickR !== round) return; const r = inR = round; bus.send('sg_ans', { r, q: 0, d: dev, n: nick, a: 'in' }).catch(() => { if (inR === r) inR = ''; }); }
   const mark = i => result && result.a != null ? (i === result.a ? 'right' : 'wrong') : '';
   function join() {
     m.innerHTML = `<section class="join"><h2>닉네임을 적고 들어오세요</h2><p>앞 화면에 내 답과 함께 보여요. 이름 대신 별명도 좋아요.</p><form><input id="sgNick" maxlength="10" placeholder="예: 바닥난방" autocomplete="off" aria-label="닉네임"><button>입장하기</button></form></section>`;
@@ -57,7 +63,7 @@ function mountStudent(root, bus, base = '') {
   }
   function giftS() {
     const Q = SG.q[17]; root.classList.add('play');
-    m.innerHTML = `<section class="gift"><p class="st">오늘의 선물</p><h2>${Q.title}</h2><p>집에서 이어서 해 보세요. 궁금한 것을 눌러 보세요.</p>
+    m.innerHTML = `<section class="gift"><p class="st">오늘의 선물</p><h2>${Q.title}</h2><p>집에서 이어서 해 보세요. 궁금한 것을 눌러 보세요.</p><button class="keep9">이 페이지, 나에게 보내 두기</button>
       <h3>제미나이에게 물어보기</h3><details><summary>AI에게 진로 인터뷰 받기</summary><pre>${SG.q[18].p}</pre><button data-c>문장 복사하기</button></details><details><summary>취업할까, 더 배울까? 세 사람의 토론 (ToT)</summary><dl><dt>학년과 고민을 내 이야기로 바꿔서</dt></dl><pre>${SG.q[18].t}</pre><button data-c>문장 복사하기</button></details><details><summary>부모님이 내 진로를 반대할 때 (ToT)</summary><dl><dt>괄호 안을 내 이야기로 바꿔서</dt></dl><pre>${SG.q[18].f}</pre><button data-c>문장 복사하기</button><dl><dt>알아 두기</dt><dd>AI가 말한 부모님 마음은 짐작이에요. 진짜 마음은 직접 여쭤보세요.</dd></dl></details><details><summary>의견이 팽팽할 때, 토론시키기 (ToT)</summary><dl><dt>상황과 사람만 바꿔서 써 보세요</dt></dl><pre>${SG.q[18].b}</pre><button data-c>문장 복사하기</button></details><details><summary>가고 싶은 곳에서 거꾸로 계획하기</summary>${back(SG.q[18])}</details><details><summary>내 도면으로 연습하기</summary><dl><dt>내가 그린 도면 사진을 넣고</dt></dl><pre>${SG.q[18].d}</pre><button data-c>문장 복사하기</button></details>${gem}
       <h3>자소서와 면접 준비</h3>${Q.jobs.map(w => `<details><summary>${w.t}</summary><dl><dt>이렇게 물어보세요</dt></dl><pre>${w.p}</pre><button data-c>문장 복사하기</button><dl><dt>알아 두기</dt><dd>${w.k}</dd></dl></details>`).join('')}
       <h3>선배들이 간 길</h3>
@@ -65,6 +71,11 @@ function mountStudent(root, bus, base = '') {
       <h3>제미나이 노트북 쓰는 법</h3><ol><li>아래 버튼으로 열고, 새 노트북 만들기</li><li>자료(PDF, 사진, 링크) 넣기</li><li>복사한 문장 붙여 넣기</li></ol><a class="go" href="https://notebook.google.com" target="_blank" rel="noopener">제미나이 노트북 열기</a>
       <p class="chk">AI도 틀려요. 날짜, 인원, 자격은 <b>꼭 원래 공고에서 확인</b>하세요. 찾아내는 건 여러분 몫이에요.</p>
       <p class="sm">나중에 같은 주소로 들어와도 볼 수 있어요. 계정에 따라 나이 인증이나 학교의 허용이 필요해요. 선배들이 간 곳은 세경고 3D건축인테리어과 진로로드맵에서 가져왔어요.</p></section>`;
+    m.querySelector('.keep9').onclick = async ev => {
+      const b = ev.currentTarget;
+      try { if (navigator.share) return await navigator.share({ title: '오늘의 선물, 내 진로에 써먹는 AI', url: SG.site }); await navigator.clipboard.writeText(SG.site); b.textContent = '주소를 복사했어요. 카톡 나에게 보내기에 붙여 넣으세요'; }
+      catch (x) { if (x.name !== 'AbortError') b.textContent = '주소: ' + SG.site.replace('https://', ''); }
+    };
     copies(); goal();
   }
   // 복사 버튼: 바로 위 문장을 복사합니다.
@@ -209,9 +220,9 @@ function mountStudent(root, bus, base = '') {
       // 선생님이 새 강의를 시작하면 닉네임을 다시 받습니다.
       if (nick && round && round !== nickR) { if (nickR && when(round) > when(nickR)) nick = ''; if (!nickR || !nick) { nickR = round; if (!bus.demo) { SG.set('nick', nick); SG.set('nickR', nickR); } } }
       sec = (fresh && +c.sec) || 1; openAt = fresh && !c.h ? Date.parse(c.at) + 4000 : 0;
-      result = state === 'closed' ? { sp: c.sp, a: c.a, t: c.t, w: c.w === dev } : null;
+      result = state === 'closed' ? { sp: c.sp, a: c.a, t: c.t, w: c.w === dev || (c.ws || []).includes(dev) } : null;
     } catch (e) { err++; }
-    draw();
+    draw(); here();
   }
   draw(true); poll();
   // 휴대폰을 다시 켜거나 다른 앱에서 돌아오면 바로 지금 화면을 받습니다.

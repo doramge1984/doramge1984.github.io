@@ -16,6 +16,7 @@ const SG = {
     10: { type: 'poll', anon: 1, title: 'AI가 도면을 그리는 시대, 지금 내 마음은?', o: ['기대된다', '불안하다', '별생각 없다', '잘 모르겠다'] },
     12: { type: 'text', title: '이 건물을 진짜로 짓는다면, 뭐가 궁금해요?', img: ['q2b'], alt: 'AI가 만든 찻주전자 모양 건물', hint: '여기에 적어 주세요', max: 26, note: '궁금한 걸 한 줄로 적어 주세요. 엉뚱해도 좋아요.' },
     14: { type: 'plan', title: '도면을 주면, 그대로 지어 줄까?', ask: '이 평면도 그대로, 위에서 비스듬히 내려다본 3D 집 이미지로 만들어 줘. 지붕은 없애고 가구도 놓아 줘. 벽, 문, 창문 위치는 도면과 똑같이 해 줘.' },
+    21: { type: 'luck', title: '마지막 선물의 주인공은?' },
     20: { type: 'cho', title: '내 질문을 AI에게 건네면, 뭐라고 부를까요?', n: 4 },
     15: { type: 'tap', title: '틀린 곳 여섯 군데를 찾아라!', max: 6 },
     18: { type: 'career', title: '나는 어느 길로 갈까?',
@@ -73,6 +74,7 @@ function sgLive() {
       const r = await fetch(url, { method: 'POST', ...lim(), headers: { ...h, Prefer: 'return=minimal' }, body: JSON.stringify({ board, text: JSON.stringify(o) }) });
       if (!r.ok) throw new Error(r.status);
     },
+    all: async r => (await rows('board=eq.sg_ans&text=like.' + encodeURIComponent('{"r":"' + r + '",*') + '&order=created_at.desc&limit=1000')).reverse(),
     ctl: () => rows('board=eq.sg_ctl&order=created_at.desc&limit=1'),
     ans: (r, q) => rows('board=eq.sg_ans&text=like.' + encodeURIComponent('{"r":"' + r + '","q":' + q + ',*') + '&order=created_at.asc&limit=1000')
   };
@@ -85,6 +87,7 @@ function sgDemo() {
   return {
     every: 400, demo: true,
     async send(b, o) { (b === 'sg_ctl' ? ctl : ans).push({ ...o, at: now() }); },
+    all: async r => ans.filter(x => x.r === r),
     ctl: async () => ctl.slice().reverse().slice(0, 30),
     ans: async (r, q) => ans.filter(x => x.r === r && x.q === q)
   };
