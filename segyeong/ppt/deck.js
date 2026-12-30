@@ -119,6 +119,7 @@ const SLIDES = [
 function mountDeck(root, bus, base = '../') {
   const $ = s => root.querySelector(s), L = SG.letters, esc = SG.esc;
   let picked = '', i = 0, step = 0, timer = 0, list = [], closedList = {}, hide = new Set(), veil = new Set();
+  let win = null, winAt = -1, noteAt = -1;
   let round = bus.demo ? 'DEMO' : SG.get('round', null); if (!round) { round = 'S' + Date.now(); SG.set('round', round); }
   if (!bus.demo) closedList = SG.get('closed-' + round, {});
   root.classList.add('deck');
@@ -306,7 +307,7 @@ function mountDeck(root, bus, base = '../') {
   }
   function draw() {
     slide.innerHTML = html(); slide.dataset.t = S().t; $('.no').textContent = S().keep ? '보관 ' + (i + 1) : (i + 1) + ' / ' + SLIDES.filter(x => !x.keep).length; SG.set(bus.demo ? 'pos-demo' : 'pos', { i, at: Date.now() });
-    $('aside').innerHTML = `<h3>대본</h3>` + S().n;
+    $('aside').innerHTML = `<h3>대본 ${i + 1}번<button data-k="w">새 창으로 빼기</button><button data-k="n">닫기</button></h3>` + S().n; if (noteAt !== i) { noteAt = i; $('aside').scrollTop = 0; } pop();
     slide.querySelectorAll('.qr').forEach(e => { if (window.QRCode) new QRCode(e, { text: SG.site, width: 480, height: 480, colorDark: '#10243f', colorLight: '#ffffff' }); });
     tally();
   }
@@ -434,7 +435,19 @@ function mountDeck(root, bus, base = '../') {
       ctl({ q: s.q, s: 'closed', a: s.a, t: s.name + ', ' + s.where, w: w.d });
     }).catch(() => { spin = 0; });
   }
-  const notes = () => { const a = $('aside'); a.hidden = !a.hidden; };
+  const notes = () => { const a = $('aside'); a.hidden = !a.hidden; root.classList.toggle('sided', !a.hidden); };
+  // 대본만 따로 뜨는 창: 빔프로젝터에는 슬라이드만, 노트북에는 대본만 보이게 할 때 씁니다. 이 창에서도 화살표로 넘어갑니다.
+  function pop(open) {
+    if (open) {
+      win = window.open('', 'sgnote', 'width=560,height=820'); if (!win) return;
+      win.document.title = '대본'; win.document.body.innerHTML = '<main></main>';
+      win.document.head.innerHTML = '<title>대본</title><style>body{margin:0;background:#10243f;color:#fff;font:22px/1.7 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}main{padding:16px 26px 60px}h3{color:#9fb4d3;font-size:18px;margin:0}p{margin:12px 0}b{color:#fff}.do{color:#ffd43b;font-size:18px}</style>';
+      win.onkeydown = e => { if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); } if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); } };
+      if (!$('aside').hidden) notes(); winAt = -1;
+    }
+    if (!win || win.closed) return; const m = win.document.querySelector('main'); if (!m) return;
+    m.innerHTML = `<h3>${i + 1}번</h3>` + S().n; if (winAt !== i) { winAt = i; win.scrollTo(0, 0); }
+  }
   // 번호로 가기: 번호를 누르거나 숫자를 치면 목록이 열립니다.
   const NAME = { cover: '표지', qr: 'QR로 들어오기', video: '도서관 영상', build: '찻주전자 건물, 뭐가 궁금해요?', why: 'AI는 왜 안 물어봤을까?', who: '그럼 누가 물어봐야 할까요?', vs: '바구니 건물과 찻주전자 건물', hill: '지붕은 스키장, 옆면은 클라이밍 벽', man: '비야케 잉겔스의 큰 질문', look: '동네를 들여다봤어요: 산이 없다', kid: '세 살 아이의 질문', last: '마지막: 그 사람이, 바로 여러분이에요', mres: '제미나이가 진짜 물어본 질문: 여러분은 어느 쪽?', ai2: '도면대로 잘 만드는 AI도 있어요', brg: '세상을 바꾸는 질문은, 대단한 사람만?', you: '이번엔, 여러분이 건축가예요', fit: '회사 자소서도, 거짓말 없이', kit: 'AI 면접 연습과 제미나이 노트북', iv: 'AI가 묻고, 내가 대답하기', ivr: '한 줄이 이렇게 바뀌었어요', we: 'AI는 시킨 것만 해요. 뭘 시킬지는 누가 정할까요?', mp: '실습: 진로 메타프롬프트', totc: 'ToT 프롬프트 = 여러 갈래로 비교하는 것', totp: '바로 취업할까, 더 배울까? ToT 프롬프트', tot: '제미나이가 진짜 이렇게 토론했어요', totf: '부모님이 내 진로를 반대할 때, ToT 프롬프트', totg: '제미나이가 진짜 이렇게 답했어요: 겉말과 속마음', toti: '부모님께 여쭤볼 질문', totd: '의견이 팽팽할 때는, 토론시키기', totr: '토론 결과: 소각장, 지을까 말까?', meta: '메타프롬프트 = AI에게 인터뷰를 받는 것', when: '메타프롬프트, 이럴 때 써요', cv: '예를 들어, 자소서를 쓴다면', pq: '프롬프트를 잘 쓰는 방법, 알고 있나요?', held: '지금 여러분이 붙잡고 있는 질문은?', hold: '우리 학교에서 “원래 그래” 하고 넘어간 불편한 것', know: '초성퀴즈: 프롬프트', level: '건축을 배우는 이유: 묻기, 알아듣기, 찾아내기', ex1: '묻기: 카페 문장 비교', ex2: '알아듣기: 코어, 경간, 단열', ex3: '찾아내기: 2층 카페에 빠진 것', line: '내 생각 한 줄이, 결과를 바꿔요', meet: '내 진로가 고민될 때도, 메타프롬프트', rev: '가고 싶은 곳에서 거꾸로', path: '그 실력은 어디에 쓰일까요? 선배들이 간 길', mat: '그 수준은 어디서 쌓일까요?', game: '게임 좋아하는 사람? 푹 빠져 본 사람이 AI를 잘 써요', tips: '프롬프트 잘 쓰는 법, 세 가지', tip1: '① 정확하게 말하기', tip2: '② 거꾸로 물어보기', back: '③ 나에게 물어보게 하기', secret: '비밀: 이 강의도 AI랑 만들었어요', end1: 'AI가 한 번도 못 해 본 것', end2: '살아 본 건, 여러분이에요', frames: '빈 액자: 내 것으로 만드는 사람', match: 'AI 말, 다 믿어도 될까? 도면으로 시험하기', plan: '실습: 도면을 주면, 그대로 지어 줄까?', spot: '도면대로 지었을까? 다른 곳 찾기', make: '실습 1: 빈칸 채우기', how: '실습 2: 제미나이 캔버스', gallery: '실습 3: 우리가 바꾼 학교', rule: '셋 중 진짜 하나', rule2: '역량 × AI', mul: '10, 1, 0 × 100' };
   const title = x => String(NAME[x.t] || x.big || x.real || x.ko || x.b || x.title || (SG.q[x.q] || {}).title || '').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '');
@@ -499,7 +512,7 @@ function mountDeck(root, bus, base = '../') {
     if (b.classList.contains('clk')) { clearInterval(run); if (run) { run = 0; return; } run = setInterval(() => { left--; root.querySelectorAll('.clk').forEach(x => { x.textContent = left > 0 ? mmss() : '마무리!'; }); if (left <= 0) { clearInterval(run); run = 0; } }, 1000); return; }
     if (b.dataset.h && S().t === 'hold' && step) { picked = b.firstChild.textContent; step = 2; return draw(); }
     if (b.dataset.h) { hide.add(b.dataset.h); return tally(); }
-    const k = b.dataset.k; if (k === 'x') go(1); if (k === 'p') go(-1); if (k === 'n') notes(); if (k === 'g') { jump.hidden ? openJump() : shut(); }
+    const k = b.dataset.k; if (k === 'x') go(1); if (k === 'p') go(-1); if (k === 'n') { b.blur(); notes(); } if (k === 'w') pop(1); if (k === 'g') { jump.hidden ? openJump() : shut(); }
     if (k === 'f') { try { document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen(); } catch (x) {} }
     if (k === 'r') askNew(); if (k === 'q') { b.blur(); showQr(); } if (k === 'l') { b.blur(); pickAll(); } if (k === 'u') location.reload();
   });
