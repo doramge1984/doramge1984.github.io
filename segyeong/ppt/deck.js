@@ -353,6 +353,12 @@ function mountDeck(root, bus, base = '../') {
   // 추첨 돌림판: 정답자 이름이 돌다가 한 명에서 멈춥니다. 이번 강의에서 이미 당첨된 사람은 빼고 돌립니다.
   let won = bus.demo ? [] : SG.get('won-' + round, []), spin = 0;
   // 전구 나무 추첨: 이번 강의에 들어온 모두의 이름이 전구가 됩니다. 몇 명 뽑을지 누르면 불빛이 돌다가 한 명씩 멈춥니다.
+  // 추첨 소리: 파일 없이 브라우저가 바로 만들어 냅니다. 소리가 안 나는 환경이어도 추첨은 그대로 됩니다.
+  let AC = null; const safe = f => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume().catch(() => {}); f(AC, AC.currentTime + .01); } catch (e) {} };
+  const note = (c, f, t, d, v, w) => { const o = c.createOscillator(), g = c.createGain(); o.type = w; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); return o; };
+  const tick = (hz = 900) => safe((c, t) => note(c, hz, t, .05, .22, 'square'));
+  const tada = () => safe((c, t) => { [523, 659, 784].forEach((f, k) => note(c, f, t + k * .12, .22, .22, 'triangle')); [523, 659, 784, 1047].forEach(f => note(c, f, t + .38, 1.3, .16, 'triangle')); });
+  const bang = () => safe((c, t) => { const n = c.sampleRate * .7 | 0, b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); for (let k = 0; k < n; k++) a[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3); const q = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); l.type = 'lowpass'; l.frequency.value = 900; g.gain.value = .5; q.buffer = b; q.connect(l).connect(g).connect(c.destination); q.start(t); });
   let crowd = null, glow = 0, seek = 0, many = 1, bag = [], last = [], old = new Set();
   // 퀴즈에서 이미 선물 받은 사람도 이름은 걸어 두고, 불은 어둡게 해서 추첨에서만 뺍니다. 모두 받았으면 다시 모두 참여합니다.
   const outs = x => old.has(x.d) || bag.includes(x.d);
@@ -404,16 +410,16 @@ function mountDeck(root, bus, base = '../') {
       const O = G.filter(x => !x.classList.contains('win')), n = O.length, end = O.indexOf(g), slow = last.length ? 9 : 13, fast = last.length ? 40 : 75, go = Math.max(fast, n) + slow; let tail = [];
       // 빠르게 감아 돌다가 끝에서 점점 느려져 뽑힌 전구에 멈춥니다.
       for (let k = go; k >= 0; k--) {
-        const c = O[(((end - k) % n) + n) % n]; tail.forEach(x => x.classList.remove('lit', 'tl')); tail = [c, ...tail.filter(x => x !== c)].slice(0, k > 3 ? 4 : 1); tail.forEach((x, z) => x.classList.add(z ? 'tl' : 'lit'));
+        const c = O[(((end - k) % n) + n) % n]; tail.forEach(x => x.classList.remove('lit', 'tl')); tail = [c, ...tail.filter(x => x !== c)].slice(0, k > 3 ? 4 : 1); tail.forEach((x, z) => x.classList.add(z ? 'tl' : 'lit')); if (k <= slow || k % 3 === 0) tick(k > slow ? 700 : 700 + (slow - k) * 45);
         await nap(k > slow ? 26 : 50 + (slow - k) * (slow - k) * 330 / (slow * slow)); if (!ok()) return;
       }
-      tail.forEach(x => x.classList.remove('lit', 'tl')); g.classList.add('win'); g.parentNode.append(g); boom(...at(g));
+      tail.forEach(x => x.classList.remove('lit', 'tl')); g.classList.add('win'); g.parentNode.append(g); boom(...at(g)); tada(); bang();
       const x = me.find(v => v.d === g.dataset.b); last.push(x.d); won.push(x.d); if (!bus.demo) SG.set('won-' + round, won);
       const li = document.createElement('li'); li.textContent = full(x); ol.append(li); await nap(1200); if (!ok()) return;
     }
     box.querySelector('h1').innerHTML = '축하해요!'; xm.classList.add('end'); bag = [...bag, ...last]; ctl({ q: 21, s: 'closed', ws: bag });
     box.insertAdjacentHTML('beforeend', `<div class="next9"><button data-m="0">더 뽑기</button><button data-m="0" data-re="1">다시 뽑기</button><small>더 뽑기: 뽑힌 사람은 빼고 또 뽑아요<br>다시 뽑기: 이번 결과를 취소해요</small></div>`); spin = 0;
-    for (let k = 0; k < 6; k++) { boom(180 + Math.random() * 1240, 130 + Math.random() * 380, 1.25); await nap(280); if (!ok()) return; }
+    for (let k = 0; k < 6; k++) { boom(180 + Math.random() * 1240, 130 + Math.random() * 380, 1.25); bang(); await nap(280); if (!ok()) return; }
   }
   function resync() { const s = S(); if (!s.q) return ctl({ q: 0, s: 'wait' }); const kn = s.t === 'know'; if (s.free || !step || (kn && step < 2)) return ctl({ q: s.q, s: 'open', ...(s.sec ? { sec: s.sec } : {}), ...(kn ? { h: 1 } : {}) }); shutS(s); }
   function pick() {
@@ -431,10 +437,11 @@ function mountDeck(root, bus, base = '../') {
     const to = 360 * 7 - k * A + (Math.random() - .5) * Math.min(A * .7, 24), box = jump.querySelector('.luck'), at = i, r0 = round;
     const g = jump.querySelector('g'), an = g.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${to}deg)` }], { duration: 6000, easing: 'cubic-bezier(.12,.7,.12,1)', fill: 'forwards' });
     spin = 1;
+    let seg0 = 0; const stepA = Math.max(24, Math.min(45, A)), whirl = () => { if (!spin || !box.isConnected || jump.hidden) return; try { const p = an.effect.getComputedTiming().progress, z = Math.floor((p || 0) * to / stepA); if (z !== seg0) { seg0 = z; tick(); } } catch (e) { return; } setTimeout(whirl, 35); }; whirl();
     an.finished.then(() => {
       spin = 0; if (jump.hidden || !box.isConnected || at !== i || r0 !== round) return;
       won.push(w.d); if (!bus.demo) SG.set('won-' + round, won);
-      box.className = 'luck end'; box.innerHTML = `<p>당첨!</p><h1 style="--c:${Math.max(3, [...nm(w)].length)}">${esc(nm(w))}</h1><button class="pick">한 명 더 뽑기</button>`;
+      tada(); box.className = 'luck end'; box.innerHTML = `<p>당첨!</p><h1 style="--c:${Math.max(3, [...nm(w)].length)}">${esc(nm(w))}</h1><button class="pick">한 명 더 뽑기</button>`;
       ctl({ q: s.q, s: 'closed', a: s.a, t: s.name + ', ' + s.where, w: w.d });
     }).catch(() => { spin = 0; });
   }
