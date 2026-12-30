@@ -123,7 +123,7 @@ function mountDeck(root, bus, base = '../') {
   let round = bus.demo ? 'DEMO' : SG.get('round', null); if (!round) { round = 'S' + Date.now(); SG.set('round', round); }
   if (!bus.demo) closedList = SG.get('closed-' + round, {});
   root.classList.add('deck');
-  root.innerHTML = `<div class="stage"><div class="slide"></div><nav><button class="no" data-k="g" title="슬라이드 번호로 가기"></button><button data-k="q" title="QR코드 크게 보기 (Q)">QR코드</button><button data-k="l" title="들어온 사람 모두에서 뽑기">추첨</button><button data-k="n">대본</button><button data-k="f">전체 화면</button><button data-k="u" title="화면이 이상할 때. 지금 슬라이드로 다시 열립니다">새로고침</button><button data-k="r">새 강의</button><button data-k="p" aria-label="이전">←</button><button data-k="x" aria-label="다음">→</button></nav><div class="jump" hidden></div></div><aside hidden></aside>`;
+  root.innerHTML = `<div class="stage"><div class="slide"></div><nav><button class="no" data-k="g" title="슬라이드 번호로 가기"></button><button data-k="q" title="QR코드 크게 보기 (Q)">QR코드</button><button data-k="l" title="들어온 사람 모두에서 뽑기">추첨</button><button data-k="n" title="대본 (N)">대<i>본</i></button><button data-k="f">전체 화면</button><button data-k="u" title="화면이 이상할 때. 지금 슬라이드로 다시 열립니다">새로고침</button><button data-k="r">새 강의</button><button data-k="p" aria-label="이전">←</button><button data-k="x" aria-label="다음">→</button></nav><div class="jump" hidden></div></div><aside hidden></aside>`;
   const S = () => SLIDES[i], slide = $('.slide');
   const plan = `<svg class="plan" viewBox="0 0 700 620" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9"><path d="M60 90H640V560H430M330 560H60V90M300 90V270M300 350V400H60M300 270H420M500 270H640M500 270V400"/></g><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M330 560V460A100 100 0 0 1 430 560M300 350H220A80 80 0 0 1 300 270M420 270V190A80 80 0 0 1 500 270"/><path d="M60 40H640M60 28V52M300 28V52M640 28V52M20 90V560M8 90H32M8 400H32M8 560H32" /></g><g class="q"><text x="170" y="300">왜?</text></g></svg>`;
 
@@ -435,6 +435,9 @@ function mountDeck(root, bus, base = '../') {
       ctl({ q: s.q, s: 'closed', a: s.a, t: s.name + ', ' + s.where, w: w.d });
     }).catch(() => { spin = 0; });
   }
+  // 전체 화면에서는 '대', '전체 화면', 화살표만 남깁니다. (F11로 켠 전체 화면도 같습니다)
+  const fs9 = () => root.classList.toggle('fs9', !!(document.fullscreenElement || document.webkitFullscreenElement || matchMedia('(display-mode: fullscreen)').matches));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, fs9)); addEventListener('resize', fs9);
   const notes = () => { const a = $('aside'); a.hidden = !a.hidden; root.classList.toggle('sided', !a.hidden); };
   // 대본만 따로 뜨는 창: 빔프로젝터에는 슬라이드만, 노트북에는 대본만 보이게 할 때 씁니다. 이 창에서도 화살표로 넘어갑니다.
   function pop(open) {
