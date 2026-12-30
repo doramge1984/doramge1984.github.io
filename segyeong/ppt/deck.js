@@ -353,31 +353,33 @@ function mountDeck(root, bus, base = '../') {
   // 추첨 돌림판: 정답자 이름이 돌다가 한 명에서 멈춥니다. 이번 강의에서 이미 당첨된 사람은 빼고 돌립니다.
   let won = bus.demo ? [] : SG.get('won-' + round, []), spin = 0;
   // 전구 나무 추첨: 이번 강의에 들어온 모두의 이름이 전구가 됩니다. 몇 명 뽑을지 누르면 불빛이 돌다가 한 명씩 멈춥니다.
-  let crowd = null, glow = 0, seek = 0, many = 1, bag = [], last = [];
+  let crowd = null, glow = 0, seek = 0, many = 1, bag = [], last = [], old = new Set();
+  // 퀴즈에서 이미 선물 받은 사람도 이름은 걸어 두고, 불은 어둡게 해서 추첨에서만 뺍니다. 모두 받았으면 다시 모두 참여합니다.
+  const outs = x => old.has(x.d) || bag.includes(x.d);
   const full = x => x.n || '이름 없음';
   async function pickAll() {
     if (spin || crowd) return; const r0 = round; let L;
     try { L = sgLatest(await bus.all(round)); off(false); } catch (e) { return off(true); }
     if (r0 !== round || !jump.hidden) return;
-    crowd = L; bag = []; last = []; jump.hidden = false; ctl({ q: 21, s: 'open' }); lights();
+    crowd = L; bag = []; last = []; old = new Set(L.every(x => veil.has(x.d) || won.includes(x.d)) ? [] : won); jump.hidden = false; ctl({ q: 21, s: 'open' }); lights();
     // 고르기 전에 들어온 학생도 나무에 더합니다.
     seek = setInterval(async () => { const idle = () => !spin && crowd && jump.querySelector('.nums'); if (!idle()) return; try { const n = sgLatest(await bus.all(round)); if (idle() && n.length !== crowd.length) { crowd = n; lights(); } } catch (e) {} }, 3000);
   }
   function lights() {
-    const P = crowd.filter(x => !veil.has(x.d) && !won.includes(x.d)), N = P.length; many = Math.max(1, Math.min(many, N));
-    const R = Math.max(3, Math.ceil(Math.sqrt(2 * N) * 1.15));
+    const P = crowd.filter(x => !veil.has(x.d)), M = P.length, N = P.filter(x => !outs(x)).length, got = M - N; many = Math.max(1, Math.min(many, N));
+    const R = Math.max(3, Math.ceil(Math.sqrt(2 * M) * 1.15));
     // 아래로 갈수록 넓은 줄에 나눠 걸고, 가장 빡빡한 줄에 글자 크기를 맞춥니다.
     const sm = [...Array(R)].map((_, k) => k + 1), T = sm.reduce((a, b) => a + b, 0), rows = []; let c = 0, acc = 0;
-    sm.forEach((w, k) => { acc += w; const e = Math.round(N * acc / T); rows.push(P.slice(c, e)); c = e; });
+    sm.forEach((w, k) => { acc += w; const e = Math.round(M * acc / T); rows.push(P.slice(c, e)); c = e; });
     const cut = t => { const a = [...t]; return a.length > 6 ? a.slice(0, 5).join('') + '…' : t; }, len = x => [...cut(full(x))].length + 1.9;
     const y = k => 150 + (k + .5) * 640 / R, wid = k => 150 + 830 * (y(k) - 110) / 680;
     const f = Math.min(36, 460 / R, ...rows.map((q, k) => q.length ? Math.max(15, wid(k) / q.reduce((a, x) => a + len(x), 0)) : 99));
     const col = ['#ffd43b', '#ff8a7a', '#8fc7ff', '#fff'];
     const B = rows.map((q, k) => { const tot = q.reduce((a, x) => a + len(x) * f, 0), gap = Math.max(0, (wid(k) - tot) / (q.length + 1)); let x0 = 520 - wid(k) / 2 + Math.max(0, gap) - (gap ? 0 : (tot - wid(k)) / 2);
-      return q.map((x, j) => { const w = len(x) * f, g = `<g class="bulb" data-b="${esc(x.d)}" style="--c:${col[(k + j) % 4]}"><rect x="${(x0 + f * .12).toFixed(1)}" y="${(y(k) - f * .72).toFixed(1)}" width="${(w - f * .24).toFixed(1)}" height="${(f * 1.44).toFixed(1)}" rx="${(f * .72).toFixed(1)}"/><circle cx="${(x0 + f * .72).toFixed(1)}" cy="${y(k).toFixed(1)}" r="${(f * .25).toFixed(1)}"/><text x="${(x0 + f * 1.15).toFixed(1)}" y="${(y(k) + f * .35).toFixed(1)}" font-size="${f.toFixed(1)}">${esc(cut(full(x)))}</text></g>`; x0 += w + gap; return g; }).join(''); }).join('');
-    jump.innerHTML = `<div class="xm">${snow(0)}<svg class="tree7" viewBox="0 0 1040 900" aria-hidden="true"><path class="tr" d="M520 70L700 330H630L830 560H745L1030 815H10L295 560H210L410 330H340Z"/><rect class="tr" x="470" y="815" width="100" height="65"/><path class="star" d="M520 18l14 34 37 3-28 24 9 36-32-20-32 20 9-36-28-24 37-3z"/>${B}</svg><svg class="boom9" viewBox="0 0 1600 900" aria-hidden="true"></svg><section><button data-k="z" class="cl">닫기</button><p>오늘 함께한 <b>${crowd.filter(x => !veil.has(x.d)).length}명</b> 중에서</p><h1>마지막 선물,<br>몇 명 뽑을까요?</h1><div class="nums">${[1, 2, 3, 4, 5].map(v => `<button data-m="${v}" class="${v === many ? 'sel' : ''}" ${v > Math.max(N, 1) ? 'disabled' : ''}>${v}명</button>`).join('')}</div><button class="start9" data-m="s" ${N ? '' : 'disabled'}>${N ? '추첨 시작' : won.length && crowd.length ? '모두 당첨됐어요' : '학생이 들어오면 시작돼요'}</button><ol></ol><div class="in9"><div></div><p>내 이름이 없으면<br><b>지금 들어오세요</b></p></div></section></div>`;
+      return q.map((x, j) => { const w = len(x) * f, g = `<g class="bulb${outs(x) ? ' got' : ''}" data-b="${esc(x.d)}" style="--c:${col[(k + j) % 4]}"><rect x="${(x0 + f * .12).toFixed(1)}" y="${(y(k) - f * .72).toFixed(1)}" width="${(w - f * .24).toFixed(1)}" height="${(f * 1.44).toFixed(1)}" rx="${(f * .72).toFixed(1)}"/><circle cx="${(x0 + f * .72).toFixed(1)}" cy="${y(k).toFixed(1)}" r="${(f * .25).toFixed(1)}"/><text x="${(x0 + f * 1.15).toFixed(1)}" y="${(y(k) + f * .35).toFixed(1)}" font-size="${f.toFixed(1)}">${esc(cut(full(x)))}</text></g>`; x0 += w + gap; return g; }).join(''); }).join('');
+    jump.innerHTML = `<div class="xm">${snow(0)}<svg class="tree7" viewBox="0 0 1040 900" aria-hidden="true"><path class="tr" d="M520 70L700 330H630L830 560H745L1030 815H10L295 560H210L410 330H340Z"/><rect class="tr" x="470" y="815" width="100" height="65"/><path class="star" d="M520 18l14 34 37 3-28 24 9 36-32-20-32 20 9-36-28-24 37-3z"/>${B}</svg><svg class="boom9" viewBox="0 0 1600 900" aria-hidden="true"></svg><section><button data-k="z" class="cl">닫기</button><p>오늘 함께한 <b>${crowd.filter(x => !veil.has(x.d)).length}명</b> 중에서</p><h1>마지막 선물,<br>몇 명 뽑을까요?</h1><div class="nums">${[1, 2, 3, 4, 5].map(v => `<button data-m="${v}" class="${v === many ? 'sel' : ''}" ${v > Math.max(N, 1) ? 'disabled' : ''}>${v}명</button>`).join('')}</div>${got ? `<p class="got9">어두운 전구 ${got}개는 이미 선물 받은 친구예요</p>` : ''}<button class="start9" data-m="s" ${N ? '' : 'disabled'}>${N ? '추첨 시작' : M ? '모두 당첨됐어요' : '학생이 들어오면 시작돼요'}</button><ol></ol><div class="in9"><div></div><p>내 이름이 없으면<br><b>지금 들어오세요</b></p></div></section></div>`;
     if (window.QRCode) new QRCode(jump.querySelector('.in9>div'), { text: SG.site, width: 400, height: 400, colorDark: '#10243f', colorLight: '#ffffff' });
-    const G = [...jump.querySelectorAll('.bulb')]; clearInterval(glow);
+    const G = [...jump.querySelectorAll('.bulb:not(.got)')]; clearInterval(glow);
     glow = setInterval(() => { G.forEach(g => g.classList.toggle('lit', Math.random() < .28)); }, 520);
   }
   // 폭죽: 나무 위 한 점에서 불꽃이 퍼집니다.
@@ -392,10 +394,10 @@ function mountDeck(root, bus, base = '../') {
   }
   async function draws(m) {
     if (spin) return; spin = 1; clearInterval(glow); const r0 = round, me = crowd, xm = jump.querySelector('.xm'), box = xm.querySelector('section'), ok = () => crowd === me && round === r0 && box.isConnected, nap = t => new Promise(z => setTimeout(z, t));
-    box.querySelector('h1').innerHTML = '누가 될까요?'; ['.nums', '.start9', '.in9'].forEach(q => box.querySelector(q).remove()); const ol = box.querySelector('ol'); xm.classList.add('run');
+    box.querySelector('h1').innerHTML = '누가 될까요?'; ['.nums', '.start9', '.in9', '.got9'].forEach(q => { const e = box.querySelector(q); if (e) e.remove(); }); const ol = box.querySelector('ol'); xm.classList.add('run');
     // 불빛이 지나가는 길: 아래에서 위로, 한 줄은 오른쪽으로 다음 줄은 왼쪽으로 나무를 감고 올라갑니다.
     const at = g => { const b = g.querySelector('rect'), v = n => +b.getAttribute(n); return [v('x') + v('width') / 2, v('y') + v('height') / 2]; };
-    const by = {}; xm.querySelectorAll('.bulb').forEach(g => { g.classList.remove('lit'); const y = Math.round(at(g)[1]); (by[y] = by[y] || []).push(g); });
+    const by = {}; xm.querySelectorAll('.bulb:not(.got)').forEach(g => { g.classList.remove('lit'); const y = Math.round(at(g)[1]); (by[y] = by[y] || []).push(g); });
     const G = Object.keys(by).sort((a, b) => b - a).flatMap((y, k) => { const q = by[y].sort((a, b) => at(a)[0] - at(b)[0]); return k % 2 ? q.reverse() : q; });
     const W = G.map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).slice(0, m).map(x => x[1]); last = [];
     for (const g of W) {
