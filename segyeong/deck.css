@@ -294,3 +294,5 @@
 .deck .wres>div>p{line-height:1.5}.deck .wres>div>p b{color:var(--mark)}
 .deck aside{left:auto;right:0;top:0;bottom:0;width:28%;max-height:none;padding:16px 22px 40px;font-size:clamp(16px,1.35cqw,24px);line-height:1.65;background:#10243f}.deck aside h3{display:flex;align-items:center;gap:8px;color:#9fb4d3}.deck aside h3 button{font:inherit;font-size:14px;font-weight:600;background:none;color:#fff;border:1px solid #7f9cc9;padding:4px 10px;cursor:pointer}.deck aside h3 button:first-of-type{margin-left:auto}.deck.sided{place-items:center start}.deck.sided .stage{--u:min(72cqw/1600,100cqh/900)}
 .deck nav button i{font-style:normal}.deck.fs9 nav button:not([data-k=n]):not([data-k=f]):not([data-k=p]):not([data-k=x]),.deck.fs9 nav button[data-k=n] i{display:none}
+.deck .gone9{font-size:calc(32*var(--u));font-weight:600;color:#40536d;margin:calc(8*var(--u)) 0 0}.deck .gone9 b{color:#c9190b}
+.deck .gone9+.roul{grid-template-columns:calc(680*var(--u)) 1fr}

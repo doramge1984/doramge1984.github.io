@@ -417,15 +417,16 @@ function mountDeck(root, bus, base = '../') {
   function pick() {
     if (spin) return; const s = S(), all = list.filter(x => x.a === s.a && !veil.has(x.d)), nm = x => x.n || '이름 없음';
     const ok = all.filter(x => !won.includes(x.d)).map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]), N = ok.length;
+    const gone = all.filter(x => won.includes(x.d));
     jump.hidden = false;
-    const head = `<div class="nmH"><h2>${esc(SG.q[s.q].title)} 정답자 ${all.length}명</h2><button data-k="z">닫기</button></div>`;
+    const head = `<div class="nmH"><h2>${esc(SG.q[s.q].title)} 정답자 ${all.length}명</h2><button data-k="z">닫기</button></div>` + (gone.length ? `<p class="gone9">이미 선물 받은 사람은 빼고 뽑아요: <b>${esc(gone.slice(0, 4).map(nm).join(', '))}</b>${gone.length > 4 ? ` 외 ${gone.length - 4}명` : ''}</p>` : '');
     if (!N) return void (jump.innerHTML = head + `<div class="luck"><h1>${all.length ? '정답자가 모두 당첨됐어요' : '정답자가 없어요'}</h1></div>`);
     const k = Math.floor(Math.random() * N), w = ok[k], A = 360 / N, C = ['#164a9c', '#ffd43b', '#dbe6f7'], fs = Math.min(40, 2000 / N), pt = d => [400 + 390 * Math.cos(d * Math.PI / 180), 400 + 390 * Math.sin(d * Math.PI / 180)].map(v => v.toFixed(1));
     const seg = ok.map((x, j) => { const c = N % 3 === 1 && j === N - 1 && N > 1 ? 1 : j % 3, size = Math.min(fs, 270 / Math.max(3, [...nm(x)].length));
       return (N === 1 ? `<circle cx="400" cy="400" r="390" fill="${C[1]}"/>` : `<path d="M400 400L${pt((j - .5) * A)}A390 390 0 ${A > 180 ? 1 : 0} 1 ${pt((j + .5) * A)}Z" fill="${C[c]}" stroke="#fff" stroke-width="2"/>`) + `<text transform="rotate(${j * A} 400 400)" x="774" y="400" dy=".35em" text-anchor="end" font-size="${size}" fill="${c || N === 1 ? '#10243f' : '#fff'}">${esc(nm(x))}</text>`; }).join('');
     jump.innerHTML = head + `<div class="roul"><div><svg viewBox="0 0 800 800" aria-hidden="true"><g>${seg}</g><circle cx="400" cy="400" r="46" fill="#fff" stroke="#10243f" stroke-width="8"/></svg><i></i></div><div class="luck"><p>누가 될까요?</p><h1></h1></div></div>`;
     // 바늘은 오른쪽(0도). 뽑힌 칸이 그 자리에 오도록 여러 바퀴 돌린 뒤 멈춥니다.
-    const to = 360 * 7 - k * A + (Math.random() - .5) * A * .7, box = jump.querySelector('.luck'), at = i, r0 = round;
+    const to = 360 * 7 - k * A + (Math.random() - .5) * Math.min(A * .7, 24), box = jump.querySelector('.luck'), at = i, r0 = round;
     const g = jump.querySelector('g'), an = g.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${to}deg)` }], { duration: 6000, easing: 'cubic-bezier(.12,.7,.12,1)', fill: 'forwards' });
     spin = 1;
     an.finished.then(() => {
